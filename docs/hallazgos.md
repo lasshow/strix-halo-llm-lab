@@ -2675,3 +2675,13 @@ Un cliente con prompt base grande recibía `HTTP 400: prompt exceeds the 65536-t
 - Contexto hasta 45k: prefill 1.570-1.687 t/s, aguja 4/4; celdas x3 4/4; batería 27 tg 55,0 / pp 382,9; código 4 pasan + 2 compilan.
 - Calidad 11/12: la misma celda sensible (`instruccion-negativa` con prefijo).
 - Cambian motor, kernel y Mesa a la vez: la mejora no se atribuye a una sola capa.
+
+## H-068 — DFlash2 no aplica a Flash-Next: Gufo 0.39.0 solo admite MTP en este MoE (2026-12-03)
+
+**Estado: verificado en vivo contra Gufo 0.39.0 (producción); hallazgo negativo que cierra la vía.**
+
+- Gufo 0.39.0 añade el drafter `--speculative dflash2 --dflash-model` (incoai, ~362 MB Q4_K_M). Sus propias cifras en Strix Halo lo dan mejor que MTP en monousuario (+5,4 % greedy, +11 % muestreo) y en concurrencia (+10-22 %), pero peor en turnos de seguimiento que rehacen la respuesta (−4 %) y en copias literales largas (−4,3 %). Ese perfil hacía interesante medirlo en producción.
+- Al lanzar `--speculative dflash2` con los pesos de producción (UD-Q4_K_XL, MoE), Gufo lo rechaza en la carga con el error literal: `Qwen3.8-Flash-Next HTTP models support only MTP speculative decoding`. El drafter DFlash2 solo lo acepta el denso Qwen3.8-27B.
+- Conclusión: en el MoE de producción el único drafter posible sigue siendo MTP (ya desplegado desde H-035/H-049). No hay margen por esta vía; el drafter DFlash2 descargado se borró del M5.
+- Producción restaurada a MTP y verificada tras la prueba (chat real: respuesta correcta, `finish=stop`).
+
