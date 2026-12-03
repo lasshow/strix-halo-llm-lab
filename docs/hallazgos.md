@@ -2685,3 +2685,21 @@ Un cliente con prompt base grande recibía `HTTP 400: prompt exceeds the 65536-t
 - Conclusión: en el MoE de producción el único drafter posible sigue siendo MTP (ya desplegado desde H-035/H-049). No hay margen por esta vía; el drafter DFlash2 descargado se borró del M5.
 - Producción restaurada a MTP y verificada tras la prueba (chat real: respuesta correcta, `finish=stop`).
 
+## H-069 — Caché de contexto en disco: el chat multi-turno pasa de ~30 s a ~0,5 s hasta el primer token, y sobrevive a reinicios (2026-12-03)
+- Pregunta: con `--cache-ram-bytes 4 GiB` (fijado en H-049), ¿se pierde el estado de las conversaciones largas cuando se turnan en las 2 sesiones de Gufo? ¿Lo arregla subir a 8 GiB o añadir `--cache-disk`?
+- Prueba (`scripts/h069-campana.sh` + `scripts/h069-cache-multiturno.py`): 4 conversaciones con un prompt de sistema de ~45-52k tokens (trozos del propio repo), 4 rondas A,B,C,D con pregunta y respuesta cortas (greedy, sin razonar), y después reinicio del servidor y una vuelta más. Métricas de `usage.gufo` (ttft_ms, reuse, cached_tokens). Gufo 0.39.0, Flash-Next UD-Q4_K_XL + MTP, mismo ExecStart que producción salvo los parámetros de caché (comprobado con diff). 80 peticiones, 0 errores. Datos en `benchmarks/h069-cache-multiturno-20261203/`.
+- Resultados (TTFT mediano de los turnos 1-3; fase tras reinicio aparte):
+
+| brazo | RAM | disco | turnos 1-3 | tras reinicio | arranque |
+|---|---|---|---|---|---|
+| A (producción anterior) | 4 GiB | no | 30,8 s (12/12 sin reutilizar) | 31,0 s | 21,6 s |
+| B | 8 GiB | no | 11,3 s (fallos en t1-t2, estable desde t3) | 31,1 s | 19,8 s |
+| C | 4 GiB | 32 GiB | 0,55 s (11 disco + 1 RAM) | 0,51 s | 67,7 s |
+| D | 8 GiB | 32 GiB | 0,45 s | 0,59 s | 68,8 s |
+
+- Lectura: con 4 GiB el presupuesto cubre 138.934 tokens (aviso `ram_budget_below_context` de Gufo: haría falta ~7,4 GiB para 262k), así que dos conversaciones de 50k ya no caben y cada turno rehace el prefill entero (~30 s a ~1.650 t/s). 8 GiB en RAM ayuda solo a partir de la 3ª ronda y no sobrevive a reinicios. El disco da la reutilización desde el primer turno de vuelta y **sobrevive al reinicio** (y por tanto a los cambios de modelo de llama-swap). Restaurar ~50k tokens de disco cuesta 0,4-0,6 s.
+- C ≈ D en TTFT; D gasta ~2 GB más de RAM del host (mínimo libre 14,8 vs 16,8 GB). Se elige C: **RAM 4 GiB (sin cambios) + `--cache-disk /cache --cache-disk-bytes 32 GiB`**.
+- Coste medido: el arranque pasa de ~21 s a ~68-70 s con la caché de disco activa, incluso con el directorio vacío (causa no investigada). `m5-model` esperaba 120 s → se amplía a 180 s. `healthCheckTimeout` de llama-swap es 900 s: sin cambios. Disco: ~13-14 GB para 4 conversaciones de 50k; tope 32 GiB sobre 329 GB libres en /models. El NVMe lleva 2,90 TB escritos y 0 % de desgaste: vigilar `smartctl -A` (Data Units Written) en el informe semanal.
+- Trampa (dos intentos fallidos): Gufo corre en podman rootless con uid 1000 **dentro** del contenedor, que en el host es un subuid. Con el directorio de root o de lasso falla la carga con `invalid cache ownership lock in /cache`. Arreglo: `chown lasso` y después `podman unshare chown 1000:1000 <dir>` como lasso. Además el chequeo de salud de la campaña colgaba sin `curl -m`.
+- Producción (19:05): drop-ins `60-gufo.conf` y `70-tras-llama-swap.conf` con `-v /models/cache/gufo:/cache:rw` y los flags de disco (backups `*.bak-h069-20261203-1904`), `m5-model` con espera de 60×3 s (backup `.bak-h069-*`). Verificado en producción: arranque 69 s, 2 conversaciones de ~52k → t1 0,2 s (`live`); reinicio → t2 0,66/0,54 s con `reuse=disk`; chat por llama-swap :8080 con clave responde (`Azul`, `finish=stop`). Rollback: restaurar los `.bak-h069-*` + `daemon-reload` + `restart`.
+
