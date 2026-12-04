@@ -138,3 +138,22 @@ fecha,modelo,params_totales,params_activos,arquitectura,cuantizacion,tamano_gb,b
 2026-09-11,Qwen3.8-Flash-Next,177B (ver H-020),6B ficha oficial / 3.0B derivado de GGUF (ver H-020),MoE hibrido,UD-IQ4_XS,87,Vulkan/RADV,4096,2048,262144,586,194.3,31.45,df03399+76f2f360 MTP n-max 2 + kvzero,off,H-036 D np=2 -kvu 2 concurrentes familia reescritura kvzero
 2026-09-11,Qwen3.8-Flash-Next,177B (ver H-020),6B ficha oficial / 3.0B derivado de GGUF (ver H-020),MoE hibrido,UD-IQ4_XS,87,Vulkan/RADV,4096,2048,262144,41,62.6,22.13,df03399+PR28501+PR28243(6e8170fb) MTP n-max 2,off,H-036 D np=2 -kvu 2 concurrentes familia creativo control
 2026-09-11,Qwen3.8-Flash-Next,177B (ver H-020),6B ficha oficial / 3.0B derivado de GGUF (ver H-020),MoE hibrido,UD-IQ4_XS,87,Vulkan/RADV,4096,2048,262144,41,62.1,21.78,df03399+76f2f360 MTP n-max 2 + kvzero,off,H-036 D np=2 -kvu 2 concurrentes familia creativo kvzero
+2026-12-04,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,UD-Q4_K_XL,37,Gufo 0.40.0 Vulkan/RADV,,,262144,55,585.4,96.9,59b7165 gufo0.40.0,off,H-070 Qwen4 Gufo MTP familia codigo (rep1 caliente)
+2026-12-04,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,UD-Q4_K_XL,37,Gufo 0.40.0 Vulkan/RADV,,,262144,58,609.9,106.6,59b7165 gufo0.40.0,off,H-070 Qwen4 Gufo MTP familia json (rep1 caliente)
+2026-12-04,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,UD-Q4_K_XL,37,Gufo 0.40.0 Vulkan/RADV,,,262144,54,564.8,72.1,59b7165 gufo0.40.0,off,H-070 Qwen4 Gufo MTP familia prosa (rep1 caliente)
+2026-12-04,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,UD-Q4_K_XL,37,Gufo 0.40.0 Vulkan/RADV,,,262144,49,545.2,65.3,59b7165 gufo0.40.0,off,H-070 Qwen4 Gufo MTP familia creativo (rep1 caliente)
+2026-12-04,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,Q8_0,59,llama.cpp Vulkan/RADV,,,262144,55,226.6,60.9,59b7165 gufo0.40.0,off,H-070 Qwen4 llama.cpp MTP n2 familia codigo
+2026-12-04,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,Q8_0,59,llama.cpp Vulkan/RADV,,,262144,58,235.7,65.6,59b7165 gufo0.40.0,off,H-070 Qwen4 llama.cpp MTP n2 familia json
+2026-12-04,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,Q8_0,59,llama.cpp Vulkan/RADV,,,262144,54,224.4,48.7,59b7165 gufo0.40.0,off,H-070 Qwen4 llama.cpp MTP n2 familia prosa
+2026-12-04,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,Q8_0,59,llama.cpp Vulkan/RADV,,,262144,49,208.9,46.8,59b7165 gufo0.40.0,off,H-070 Qwen4 llama.cpp MTP n2 familia creativo
+2026-12-04,Qwen3.8-Flash-Next,177B,6B (H-046),MoE disperso,UD-Q4_K_XL,87,Gufo 0.40.0 Vulkan/RADV,,,262144,44,194.3,69.6,59b7165 gufo0.40.0,off,H-070 Flash-Next Gufo MTP familia codigo (rep1 caliente)
+2026-12-04,Qwen3.8-Flash-Next,177B,6B (H-046),MoE disperso,UD-Q4_K_XL,87,Gufo 0.40.0 Vulkan/RADV,,,262144,47,187.4,81.6,59b7165 gufo0.40.0,off,H-070 Flash-Next Gufo MTP familia json (rep1 caliente)
+2026-12-04,Qwen3.8-Flash-Next,177B,6B (H-046),MoE disperso,UD-Q4_K_XL,87,Gufo 0.40.0 Vulkan/RADV,,,262144,43,197.1,41.5,59b7165 gufo0.40.0,off,H-070 Flash-Next Gufo MTP familia prosa (rep1 caliente)
+2026-12-04,Qwen3.8-Flash-Next,177B,6B (H-046),MoE disperso,UD-Q4_K_XL,87,Gufo 0.40.0 Vulkan/RADV,,,262144,38,255.6,38.4,59b7165 gufo0.40.0,off,H-070 Flash-Next Gufo MTP familia creativo (rep1 caliente)
+2026-12-04,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,UD-Q4_K_XL,37,Gufo 0.40.0 Vulkan/RADV,,,262144,3036,3003.2,93.2,59b7165 gufo0.40.0,off,H-070 barrido contexto (aguja OK)
+2026-12-04,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,UD-Q4_K_XL,37,Gufo 0.40.0 Vulkan/RADV,,,262144,12036,2901.7,91.8,59b7165 gufo0.40.0,off,H-070 barrido contexto (aguja OK)
+2026-12-04,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,UD-Q4_K_XL,37,Gufo 0.40.0 Vulkan/RADV,,,262144,24012,2863.5,94.1,59b7165 gufo0.40.0,off,H-070 barrido contexto (aguja OK)
+2026-12-04,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,UD-Q4_K_XL,37,Gufo 0.40.0 Vulkan/RADV,,,262144,48732,2792.1,92.4,59b7165 gufo0.40.0,off,H-070 barrido contexto (aguja OK)
+2026-12-04,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,UD-Q4_K_XL,37,Gufo 0.40.0 Vulkan/RADV,,,262144,98172,2671.9,91.0,59b7165 gufo0.40.0,off,H-070 barrido contexto (aguja OK)
+2026-12-04,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,UD-Q4_K_XL,37,Gufo 0.40.0 Vulkan/RADV,,,262144,149868,2564.1,111.2,59b7165 gufo0.40.0,off,H-070 barrido contexto (aguja OK)
+2026-12-04,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,UD-Q4_K_XL,37,Gufo 0.40.0 Vulkan/RADV,,,262144,196308,2475.0,111.1,59b7165 gufo0.40.0,off,H-070 barrido contexto (aguja OK)

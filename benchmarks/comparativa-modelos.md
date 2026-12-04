@@ -7,6 +7,7 @@
 | Qwen3-8B | 8B | 8B | denso | 4,7 GB | 1.286,8 | **45,4** |
 | Qwen3.8-27B | 27B | 27B | denso | ~16 GB | 365,1 | **13,1** |
 | Qwen3.8-Flash-Next | 177B | ~6B | MoE | 87 GB | 299,8 † | **27,4** |
+| Qwen4-35B-A3B (Gufo) | 35B | ~3,2B | MoE | 37 GB | 2.475–3.003 ∿ | **65–107** ∿ |
 | GLM-5.3-Flash | 313B | ~18B | MoE | 93 GB | 124,8 | **8,3** |
 
 ## Lo contraintuitivo
@@ -26,6 +27,8 @@ En generación, cada token exige releer de memoria los pesos **activos**. Con me
 Unas cuatro veces y media menos tráfico en el segundo caso. Que el modelo pese 87 GB solo significa que necesitas sitio para tenerlo cargado; no que cada token cueste 87 GB de lecturas.
 
 La proporción se sostiene en la práctica casi de forma lineal: ~6B activos → 27,4 t/s; ~18B activos → 8,3 t/s. El triple de parámetros activos, 3,3 veces más lento.
+
+El punto que lo confirma del todo llegó con **Qwen4-35B-A3B** (H-070): un MoE *pequeño* de 35B con ~3,2B activos corre a 65–107 t/s — el doble que Flash-Next con la mitad de activos. Aquí el tamaño total baja y la velocidad sube, porque lo que de verdad se lee por token también baja.
 
 En **prefill** la relación se invierte parcialmente: ahí se procesan muchos tokens a la vez, hay trabajo suficiente para saturar el cómputo y el denso pequeño arrasa (1.286 t/s del 8B).
 

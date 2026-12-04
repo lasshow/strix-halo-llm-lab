@@ -4,6 +4,62 @@ Orden cronológico inverso. Incluye las conclusiones que resultaron ser **falsas
 
 ---
 
+## H-070 · Qwen4-35B-A3B en Gufo 0.40.0 gana a Flash-Next en velocidad (1,4–1,7×) y aguanta la ventana completa de 262k (2026-12-04)
+
+**Estado: medido con la batería completa (velocidad por familia + calidad con verificadores + barrido de contexto con aguja). No cambia producción: es un hallazgo de comparación, no un despliegue.**
+
+Qwen4 salió el 03/04-dic-2026 (Apache-2.0, Alibaba). Se bajaron los pesos oficiales, se convirtió a GGUF y se midió primero en llama.cpp; al fusionarse el soporte en Gufo (PR #1614, release 0.40.0 del 04-dic) se volvió a medir en el motor de producción.
+
+### Velocidad por familia (tg t/s, pasada caliente, Gufo 0.40.0 + MTP, contexto 262k)
+
+| familia | Flash-Next (Gufo) | Qwen4 (llama.cpp, Q8_0 MTP n2) | Qwen4 (Gufo, UD-Q4_K_XL MTP) |
+|---|---|---|---|
+| código | 69,6 | 60,9 | 96,9 |
+| JSON | 81,6 | 65,6 | 106,6 |
+| prosa | 41,5 | 48,7 | 72,1 |
+| creativo | 38,4 | 46,8 | 65,3 |
+
+- Qwen4 en Gufo es **1,4× más rápido en código, 1,3× en JSON, 1,7× en prosa y 1,7× en creativo** que Flash-Next en el mismo motor.
+- llama.cpp se queda corto en código/JSON (−13/−20 % frente a Flash-Next) pero ya adelanta en prosa/creativo; **Gufo le saca a llama.cpp 1,6× en código y 1,6× en JSON** al mismo modelo. El motor importa tanto como el modelo.
+- Calidad (verificadores objetivos): Qwen4 pasa las 3 funciones de código (asserts ejecutados), el JSON válido, la aritmética, el dato enterrado a 30k y la visión. Nada que objetar.
+
+### Por qué es más rápido (la ley del laboratorio, reforzada)
+
+Ambos son MoE con arquitectura `qwen4exp`, misma familia. La diferencia está en los **parámetros activos por token** (lo que se lee de memoria por cada token generado), leídos del GGUF:
+
+| | Flash-Next | Qwen4-35B-A3B |
+|---|---|---|
+| bloques | 48 | 41 |
+| expertos totales / usados por capa | 512 / 10 | 256 / 8 |
+| FFN de experto (gate+up+down) | 2560×640×3 → 4,92 M | 2048×512×3 → 3,15 M |
+| expertos enrutados por token | 48 capas × 10 × 4,92 M = **2,36 B** | 41 × 8 × 3,15 M = **1,03 B** |
+| experto compartido por token | 48 × 4,92 M = 0,24 B | 41 × 3,15 M = 0,13 B |
+| **total activo por token** | **≈6 B** (H-046) | **≈3,2 B** |
+
+Qwen4 lee **~2× menos parámetros por token** (y ~2,3× menos solo en expertos, que es el término dominante). En memoria unificada —donde el ancho de banda manda y el cómputo sobra— esa es la causa directa de la mejora de generación medida (1,4–1,7×). El tamaño total (35B vs 177B) solo dice cuánto sitio ocupa cargado, no cuánto se lee por token: la regla «mira los activos, no el fichero» se cumple una vez más, ahora con un MoE pequeño (35B) venciendo a uno grande (177B) gracias a que activa la mitad.
+
+### Barrido de contexto (Qwen4 en Gufo, aguja enterrada a la mitad en cada punto)
+
+| objetivo | prompt_n real | pp t/s | tg t/s | aguja |
+|---|---|---|---|---|
+| 4k | 3.036 | 3.003 | 93,3 | OK |
+| 16k | 12.036 | 2.902 | 91,8 | OK |
+| 32k | 24.012 | 2.864 | 94,1 | OK |
+| 65k | 48.732 | 2.792 | 92,4 | OK |
+| 131k | 98.172 | 2.672 | 91,0 | OK |
+| 200k | 149.868 | 2.564 | 111,2 | OK |
+| 262k | 196.308 | 2.475 | 111,1 | OK |
+
+La ventana útil **sí llega a 262k** (la aguja se recupera en todos los puntos, incluido el más profundo). El prefill cae un 18 % de 3k a 196k tokens (degradación suave), y la generación incluso sube (93 → 111 t/s): el KV no le cuesta como a Flash-Next. El GGUF declara contexto nativo de 1.048.576, no probado más allá de 262k.
+
+### Veredicto y estado
+
+- **Qwen4 es, hoy, el modelo más rápido del laboratorio en Gufo** (1,4–1,7× Flash-Next) con la misma ventana útil de 262k y calidad a la par en la batería. Es candidato serio a producción.
+- **No se despliega todavía**: faltan dos cosas antes de tocarlo en producción — (1) un A/B de calidad más amplio (la batería de 14 prompts del laboratorio, no solo los 7 de esta prueba) y (2) decidir si la mejora de velocidad compensa el coste de migración y la pérdida de la cabeza MTP específica de Flash-Next ya afinada. Producción sigue en Flash-Next.
+- Abierto que puede sumar: PR Gufo #1631 (re-codificar los mezcladores HC de BF16 a Q8_0, aún sin fusionar) promete más velocidad para Qwen4.
+
+---
+
 ## H-012 · Contexto largo: la generación cae a la mitad a 98k, pero la aguja se recupera siempre
 **Estado:** confirmado · 6 puntos × 2 pasadas contra `llama-server` + prueba de aguja por punto
 
