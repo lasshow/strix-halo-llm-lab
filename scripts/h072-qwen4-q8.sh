@@ -7,10 +7,10 @@ case "$1" in
 start)
   touch /etc/llama-guard.disable
   systemctl stop llama-swap
-  for m in qwen4 qwen; do sudo -u lasso XDG_RUNTIME_DIR=/run/user/1000 /usr/local/bin/m5-swap-stop $m >/dev/null 2>&1; done
+  for m in qwen4 qwen; do sudo -u "${M5_USER:?}" XDG_RUNTIME_DIR=/run/user/1000 /usr/local/bin/m5-swap-stop $m >/dev/null 2>&1; done
   systemctl stop llama-flashnext llama-qwen4 llama-uncensored 2>/dev/null
   sleep 5
-  systemd-run --unit=qwen4-q8 --uid=lasso --property=RuntimeMaxSec=7200 \
+  systemd-run --unit=qwen4-q8 --uid="${M5_USER:?}" --property=RuntimeMaxSec=7200 \
     /models/llama-qwen4/build/bin/llama-server -m $D/Qwen4-35B-A3B-Q8_0.gguf -ngl 99 -c 65536 \
     -fa on -np 1 --jinja --host 127.0.0.1 --port 18096 --no-webui
   for i in $(seq 120); do curl -sf -m3 127.0.0.1:18096/health >/dev/null && { echo "Q8 listo en $((i*3)) s"; exit 0; }; sleep 3; done

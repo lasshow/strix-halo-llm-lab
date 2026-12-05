@@ -22,7 +22,7 @@ bateria() {  # etiqueta url modelo
   cp $LAB/private/resp-$1.json $L/ 2>/dev/null
 }
 rag() {  # etiqueta modelo
-  $SSH "bash /home/lasso/qwen4_rag.sh $1 $2" > $L/multisalto-$1.txt 2>&1; log "multisalto $1 rc=$?"
+  $SSH "bash ~/qwen4_rag.sh $1 $2" > $L/multisalto-$1.txt 2>&1; log "multisalto $1 rc=$?"
 }
 nota_rag() { python3 -c "
 import json,re,sys
@@ -30,7 +30,7 @@ t=open('$L/multisalto-$1.txt').read()
 m=re.search(r'\"total\": *(\{[^}]*\}|\"[^\"]*\"|[0-9./ ]+)',t)
 print(m.group(1) if m else 'sin dato')"; }
 
-trap 'centinela; $SSH "sudo -n bash /home/lasso/qwen4_q8.sh stop" >/dev/null 2>&1; carga qwen3.8-flash-next >/dev/null; $SSH "sudo -n rm -f /etc/llama-guard.disable"' EXIT
+trap 'centinela; $SSH "sudo -n bash ~/qwen4_q8.sh stop" >/dev/null 2>&1; carga qwen3.8-flash-next >/dev/null; $SSH "sudo -n rm -f /etc/llama-guard.disable"' EXIT
 
 log "INICIO"; centinela
 avisa "Empiezo la prueba de calidad Qwen4 vs Flash-Next (27 pruebas + 35 preguntas RAG 14449 a cada uno, y las 27 a Qwen4 Q8). ~1-1,5 h; el chat del M5 va saltando de modelo mientras dure."
@@ -47,12 +47,12 @@ rag qwen4 qwen4-35b-a3b
 avisa "Calidad 2/3 Qwen4 hecho: RAG 14449 $(nota_rag qwen4)"
 
 log "Fase C: Qwen4 Q8 llama.cpp"; centinela
-$SSH "sudo -n bash /home/lasso/qwen4_q8.sh start" >> $L/runner.log 2>&1
+$SSH "sudo -n bash ~/qwen4_q8.sh start" >> $L/runner.log 2>&1
 ssh -o BatchMode=yes -N -L 18096:127.0.0.1:18096 ${M5_SSH:?define M5_SSH} & TUN=$!
 sleep 3
 bateria qwen4-q8-llamacpp http://127.0.0.1:18096 qwen4-q8
 kill $TUN
-$SSH "sudo -n bash /home/lasso/qwen4_q8.sh stop" >> $L/runner.log 2>&1
+$SSH "sudo -n bash ~/qwen4_q8.sh stop" >> $L/runner.log 2>&1
 log "vuelta Flash-Next $(carga qwen3.8-flash-next)"
 $SSH "sudo -n rm -f /etc/llama-guard.disable"
 
