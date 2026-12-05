@@ -1,0 +1,370 @@
+#!/usr/bin/env python3
+"""m5-engines-update — mantiene al día los motores de inferencia del M5 (Gufo y Strata).
+
+Cada noche (timer systemd) mira si hay versión nueva de:
+  * Gufo   (imagen ghcr.io/gufo-org/toolboxes/gufo-runtime:<x.y.z>) -> motor de producción :8080
+  * Strata (tags de github.com/Niko1221/Strata, binario strata-dsv41) -> DeepSeek :8085 a demanda
+
+y la promueve SOLO si pasa la puerta:
+  - arranca y /health = 200
+  - responde a un chat real (content no vacío, finish_reason=stop)
+  - sin clave -> 401 (solo Gufo; Strata ya lo exige por config)
+  - Gufo: velocidad de generación >= 85 % de la versión anterior medida justo antes
+Si falla cualquier paso -> vuelve a la versión anterior y lo dice en el informe.
+
+No toca nada si hay un job de brush vivo o si DeepSeek/Strata está sirviendo (lo eligió Iker).
+Si está el modelo sin censura, no actualiza Gufo y tras probar Strata vuelve a sincensura, no a qwen.
+Informe: /var/log/m5-engines/informe-<fecha>.txt y /var/log/m5-engines/ultimo.txt
+El A8 lo recoge (cron no_agent) y lo manda por Telegram solo si hubo novedad.
+
+Uso: m5-engines-update [--check] [--solo gufo|strata]
+  --check  solo informa de qué actualizaría, no toca nada
+"""
+import glob, json, os, re, shutil, subprocess, sys, time, urllib.request, urllib.error
+
+LOGDIR = "/var/log/m5-engines"
+DROPIN = "/etc/systemd/system/llama-flashnext.service.d/61-gufo-imagen.conf"
+SENTINEL = "/etc/llama-guard.disable"
+KEYFILE = "/etc/llama-server/api-keys.txt"
+GUFO_REPO = "ghcr.io/gufo-org/toolboxes/gufo-runtime"
+STRATA_DIR = "/models/strata-lab/strata"
+STRATA_CFG = STRATA_DIR + "/cfg-servir.json"
+STRATA_BIN = STRATA_DIR + "/build-halo/strata-dsv41"
+ROCM = "/models/strata-lab/rocm/install"
+# Upstream quito el motor DeepSeek (strata-dsv41) en v0.2.14 ("DeepSeek out", commit e5806740a, 11-nov-2026).
+# El binario strata-dsv41 queda CONGELADO en la ultima serie que lo trae (< v0.2.14).
+STRATA_TOPE = "v0.2.14"
+UMBRAL_VEL = 0.92   # mediana de 3 pasadas; antes 0.85 con la mejor de 2 (dejaba pasar -14 %)
+AVISO_VEL = 0.97    # entre 0.92 y 0.97 se promueve pero se avisa
+PROMPT = ("Escribe una funcion en Python que devuelva los n primeros numeros primos, "
+          "con docstring y un ejemplo de uso. Solo el codigo.")
+
+informe = []
+
+
+def log(msg):
+    linea = time.strftime("%H:%M:%S ") + msg
+    print(linea, flush=True)
+    informe.append(msg)
+
+
+def sh(cmd, check=False, timeout=None, env=None, cwd=None, user=None):
+    if user:
+        cmd = ["runuser", "-u", user, "--"] + cmd
+        env = dict(env or os.environ, XDG_RUNTIME_DIR="/run/user/1000")
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env, cwd=cwd)
+    if check and r.returncode != 0:
+        raise RuntimeError(f"{' '.join(cmd)} -> rc={r.returncode}: {r.stderr.strip()[-400:]}")
+    return r
+
+
+def vnum(v):
+    return tuple(int(x) for x in re.findall(r"\d+", v))
+
+
+def clave():
+    for k in open(KEYFILE):
+        k = k.strip()
+        if k and not k.startswith("#"):
+            return k
+    raise RuntimeError("sin clave en api-keys.txt")
+
+
+def http(url, data=None, key=None, timeout=10):
+    req = urllib.request.Request(url, data=json.dumps(data).encode() if data else None,
+                                 headers={"Content-Type": "application/json"})
+    if key:
+        req.add_header("Authorization", "Bearer " + key)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read()
+    except Exception:
+        return 0, b""
+
+
+# Gufo real escucha en loopback :18080; :8080 es llama-swap (H-058) y da /health 200 aunque Gufo siga cargando
+GUFO_BACKEND = 18080
+
+
+def esperar_health(port, key=None, minutos=15):
+    t0 = time.time()
+    while time.time() - t0 < minutos * 60:
+        if http(f"http://127.0.0.1:{port}/health", key=key, timeout=5)[0] == 200:
+            return True
+        time.sleep(5)
+    return False
+
+
+def chat(port, key, modelo, max_tokens=300, pasadas=3):
+    """-> (ok, tok/s, detalle). 1 pasada de calentamiento + `pasadas` medidas; devuelve la MEDIANA."""
+    vels, det = [], ""
+    for i in range(pasadas + 1):
+        body = {"model": modelo, "temperature": 0, "max_tokens": max_tokens,
+                "messages": [{"role": "user", "content": PROMPT}],
+                "chat_template_kwargs": {"enable_thinking": False}}
+        t = time.time()
+        st, raw = http(f"http://127.0.0.1:{port}/v1/chat/completions", body, key, timeout=600)
+        dt = time.time() - t
+        if st != 200:
+            return False, 0.0, f"HTTP {st} {raw[:200]!r}"
+        d = json.loads(raw)
+        ch = d["choices"][0]
+        txt = (ch["message"].get("content") or "").strip()
+        n = d.get("usage", {}).get("completion_tokens") or 0
+        if not txt or ch.get("finish_reason") not in ("stop", "length"):
+            return False, 0.0, f"respuesta vacia o finish={ch.get('finish_reason')}"
+        if i > 0:
+            vels.append(n / dt if dt else 0)
+        det = f"{n} tok, finish={ch.get('finish_reason')}"
+    vels.sort()
+    med = vels[len(vels) // 2]
+    det += f", mediana de {pasadas}: " + "/".join(f"{v:.1f}" for v in vels)
+    return True, med, det
+
+
+def ocupado():
+    """Motivo para no tocar nada, o None."""
+    for f in glob.glob("/srv/brush-server/jobs/*/meta.json"):
+        try:
+            m = json.load(open(f))
+        except Exception:
+            continue
+        if m.get("state") not in ("done", "error") and time.time() - os.path.getmtime(f) < 6 * 3600:
+            return f"job de brush vivo ({m.get('job_id', f)})"
+    return None
+
+
+def strata_vivo():
+    if sh(["pgrep", "-x", "strata-dsv41"]).returncode == 0:
+        return True
+    return http("http://127.0.0.1:8085/health", timeout=5)[0] == 200
+
+
+def modo_actual():
+    """Motor que eligio Iker y que hay que respetar/restaurar: qwen, sincensura o deepseek."""
+    if sh(["systemctl", "is-active", "-q", "llama-uncensored"]).returncode == 0:
+        return "sincensura"
+    if strata_vivo():
+        return "deepseek"
+    return "qwen"
+
+
+# ------------------------------------------------------------------ Gufo
+def gufo_ultima():
+    tok = json.loads(urllib.request.urlopen(
+        "https://ghcr.io/token?scope=repository:gufo-org/toolboxes/gufo-runtime:pull", timeout=30).read())["token"]
+    req = urllib.request.Request("https://ghcr.io/v2/gufo-org/toolboxes/gufo-runtime/tags/list?n=1000",
+                                 headers={"Authorization": "Bearer " + tok})
+    tags = json.loads(urllib.request.urlopen(req, timeout=30).read())["tags"]
+    tags = [t for t in tags if re.fullmatch(r"\d+\.\d+\.\d+", t)]
+    return max(tags, key=vnum)
+
+
+def gufo_actual():
+    env = sh(["systemctl", "show", "llama-flashnext", "-p", "Environment", "--value"]).stdout
+    img = re.search(r"GUFO_IMG=(\S+)", env).group(1)
+    r = sh(["podman", "image", "inspect", img, "--format",
+            '{{index .Labels "org.opencontainers.image.version"}}'], user="lasso")
+    return img, (r.stdout.strip() or "?")
+
+
+def gufo_poner(img):
+    with open(DROPIN, "w") as f:
+        f.write("# Escrito por m5-engines-update: imagen de Gufo en produccion (gana a 60-gufo.conf)\n"
+                f"[Service]\nEnvironment=GUFO_IMG={img}\n")
+    sh(["systemctl", "daemon-reload"], check=True)
+    sh(["systemctl", "reset-failed", "llama-flashnext"])
+    sh(["systemctl", "restart", "llama-flashnext"], timeout=900)
+
+
+# Unidades Gufo a demanda (llama-swap) que deben ir con la MISMA imagen que produccion.
+GUFO_HERMANAS = ["llama-qwen4", "llama-uncensored"]
+
+
+def gufo_img_de(unidad):
+    env = sh(["systemctl", "show", unidad, "-p", "Environment", "--value"]).stdout
+    m = re.search(r"GUFO_IMG=(\S+)", env)
+    return m.group(1) if m else None
+
+
+def gufo_hermanas(img):
+    """Alinea las unidades Gufo a demanda con la imagen de produccion (drop-in 61-gufo-imagen.conf).
+    No reinicia nada: si la unidad esta sirviendo, la imagen nueva entra en su proximo arranque."""
+    cambios = False
+    for u in GUFO_HERMANAS:
+        if sh(["systemctl", "cat", u]).returncode != 0:
+            continue
+        actual = gufo_img_de(u)
+        if actual == img:
+            continue
+        d = f"/etc/systemd/system/{u}.service.d"
+        os.makedirs(d, exist_ok=True)
+        with open(f"{d}/61-gufo-imagen.conf", "w") as f:
+            f.write("# Escrito por m5-engines-update: misma imagen de Gufo que llama-flashnext\n"
+                    f"[Service]\nEnvironment=GUFO_IMG={img}\n")
+        cambios = True
+        viva = sh(["systemctl", "is-active", u]).stdout.strip() == "active"
+        log(f"Gufo: {u} alineada con produccion ({actual} -> {img})"
+            + ("; esta sirviendo, entra al proximo arranque" if viva else ""))
+    if cambios:
+        sh(["systemctl", "daemon-reload"], check=True)
+
+
+def gufo(check):
+    ultima = gufo_ultima()
+    img_vieja, ver_vieja = gufo_actual()
+    if ver_vieja != "?" and vnum(ultima) <= vnum(ver_vieja):
+        print(f"Gufo al dia ({ver_vieja})")
+        if not check:
+            gufo_hermanas(img_vieja)
+        return
+    log(f"Gufo: hay version nueva {ver_vieja} -> {ultima}")
+    if check:
+        return
+    if strata_vivo():
+        log("Gufo: NO se actualiza, DeepSeek/Strata esta sirviendo")
+        return
+    if modo_actual() == "sincensura":
+        log("Gufo: NO se actualiza, el modelo sin censura esta sirviendo (lo eligio Iker)")
+        return
+    sh(["podman", "pull", "-q", f"{GUFO_REPO}:{ultima}"], check=True, timeout=1800, user="lasso")
+    dig = sh(["podman", "image", "inspect", f"{GUFO_REPO}:{ultima}", "--format",
+              "{{.Digest}}"], check=True, user="lasso").stdout.strip()
+    img_nueva = f"{GUFO_REPO}@{dig}"
+    key = clave()
+    ok, v_vieja, det = chat(8080, key, "qwen3.8-flash-next")
+    if not ok:
+        log(f"Gufo: la version ACTUAL no pasa el chat ({det}); no se toca nada")
+        return
+    open(SENTINEL, "a").close()
+    try:
+        gufo_poner(img_nueva)
+        fallo = None
+        if not esperar_health(GUFO_BACKEND, key):
+            fallo = "no arranca (/health != 200 en 15 min)"
+        else:
+            ok, v_nueva, det = chat(8080, key, "qwen3.8-flash-next")
+            sin_clave = http("http://127.0.0.1:8080/v1/models")[0]
+            if not ok:
+                fallo = f"chat KO: {det}"
+            elif sin_clave != 401:
+                fallo = f"sin clave devuelve {sin_clave}, no 401"
+            elif v_nueva < UMBRAL_VEL * v_vieja:
+                # segunda opinion antes de rechazar: otra tanda tras enfriar 60 s
+                time.sleep(60)
+                ok2, v2, det2 = chat(8080, key, "qwen3.8-flash-next")
+                if ok2 and v2 > v_nueva:
+                    v_nueva, det = v2, det2 + " (2a tanda)"
+                if v_nueva < UMBRAL_VEL * v_vieja:
+                    fallo = f"mas lento: {v_nueva:.1f} vs {v_vieja:.1f} t/s (mediana)"
+        if fallo:
+            log(f"Gufo {ultima}: RECHAZADA ({fallo}). Vuelvo a {ver_vieja}")
+            gufo_poner(img_vieja)
+            log("Gufo: rollback " + ("OK" if esperar_health(GUFO_BACKEND, key) else "FALLIDO, REVISAR A MANO"))
+        else:
+            log(f"Gufo {ver_vieja} -> {ultima}: EN PRODUCCION. Generacion {v_vieja:.1f} -> {v_nueva:.1f} t/s ({det})")
+            if v_nueva < AVISO_VEL * v_vieja:
+                log(f"  AVISO: {100 * (1 - v_nueva / v_vieja):.1f} % mas lenta (dentro de tolerancia); revisar con bench_vel")
+            log(f"  rollback: escribir GUFO_IMG={img_vieja} en {DROPIN} y restart")
+            gufo_hermanas(img_nueva)
+    finally:
+        try:
+            os.remove(SENTINEL)
+        except FileNotFoundError:
+            pass
+
+
+# ------------------------------------------------------------------ Strata
+def git(*a, check=True, timeout=600):
+    return sh(["git", "-c", "safe.directory=*", *a], check=check, cwd=STRATA_DIR, timeout=timeout,
+              user="lasso").stdout.strip()
+
+
+def strata_build():
+    env = dict(os.environ, ROCM_PATH=ROCM, HIP_PATH=ROCM, HIP_PLATFORM="amd",
+               LD_LIBRARY_PATH=f"{ROCM}/lib:{ROCM}/lib/rocm_sysdeps/lib:{ROCM}/lib/llvm/lib")
+    r = sh(["nice", "-n", "15", "cmake", "--build", "build-halo", "--target", "strata-dsv41", "-j", "4"],
+           cwd=STRATA_DIR, env=env, timeout=3 * 3600, user="lasso")
+    with open(f"{LOGDIR}/strata-build.log", "w") as f:
+        f.write(r.stdout[-20000:] + r.stderr[-20000:])
+    return r.returncode == 0
+
+
+def strata(check):
+    git("fetch", "-q", "--tags", "origin", timeout=300)
+    tags = [t for t in git("tag").split() if re.fullmatch(r"v\d+(\.\d+)+", t)]
+    sin_ds = [t for t in tags if vnum(t) >= vnum(STRATA_TOPE)]
+    if sin_ds:
+        print(f"Strata: {max(sin_ds, key=vnum)} existe pero ya no trae DeepSeek; strata-dsv41 congelado < {STRATA_TOPE}")
+    tags = [t for t in tags if vnum(t) < vnum(STRATA_TOPE)]
+    ultima = max(tags, key=vnum)
+    actual = git("describe", "--tags", "--abbrev=0", "HEAD")
+    if vnum(ultima) <= vnum(actual):
+        print(f"Strata al dia ({actual})")
+        return
+    log(f"Strata: hay version nueva {actual} -> {ultima}")
+    if check:
+        return
+    if strata_vivo():
+        log("Strata: NO se actualiza, DeepSeek esta sirviendo ahora mismo")
+        return
+    modo_previo = modo_actual()
+    commit_viejo = git("rev-parse", "HEAD")
+    bak = f"{STRATA_BIN}-{actual}.bak"
+    shutil.copy2(STRATA_BIN, bak)
+
+    def volver(motivo):
+        log(f"Strata {ultima}: RECHAZADA ({motivo}). Vuelvo a {actual}")
+        git("checkout", "-q", commit_viejo)
+        shutil.copy2(bak, STRATA_BIN)
+        log("Strata: rollback hecho (codigo + binario anterior)")
+
+    git("checkout", "-q", ultima)
+    reqs = git("diff", "--name-only", commit_viejo, ultima, "--", "requirements.txt")
+    if reqs:
+        sh([STRATA_DIR + "/../venv-strata/bin/pip", "install", "-q", "-r", "requirements.txt"],
+           cwd=STRATA_DIR, timeout=1800, user="lasso")
+    if not strata_build():
+        return volver(f"no compila, ver {LOGDIR}/strata-build.log")
+    # prueba real: conmuta a Strata, chat, y vuelve SIEMPRE al modo que habia (qwen o sincensura)
+    try:
+        # OJO: desde H-057 'm5-model deepseek' arranca Gufo IQ1_M (llama-ds41, :18085), NO Strata.
+        # Probar 'deepseek' dejaba el :8085 vacio -> 'chat KO: HTTP 0' y rechazaba en falso (v0.2.11, 07-nov).
+        r = sh(["/usr/local/bin/m5-model", "strata"], timeout=1800)
+        if "OK" not in r.stdout:
+            return volver("no arranca: " + (r.stdout + r.stderr).strip()[-200:])
+        key = json.load(open(STRATA_CFG)).get("api_key")
+        ok, vel, det = chat(8085, key, "deepseek-v4.1-flash", max_tokens=200)
+        if not ok:
+            return volver("chat KO: " + det)
+        log(f"Strata {actual} -> {ultima}: ACTUALIZADA. DeepSeek responde a {vel:.1f} t/s ({det})")
+    finally:
+        r = sh(["/usr/local/bin/m5-model", modo_previo], timeout=1800)
+        log(f"Vuelta a {modo_previo}: " + ("OK" if "OK" in r.stdout else "FALLO, REVISAR: " + r.stdout.strip()[-200:]))
+
+
+def main():
+    os.makedirs(LOGDIR, exist_ok=True)
+    check = "--check" in sys.argv
+    solo = sys.argv[sys.argv.index("--solo") + 1] if "--solo" in sys.argv else None
+    motivo = ocupado()
+    if motivo and not check:
+        print("Nada: " + motivo)
+        return
+    for nombre, fn in (("gufo", gufo), ("strata", strata)):
+        if solo and solo != nombre:
+            continue
+        try:
+            fn(check)
+        except Exception as e:
+            log(f"{nombre}: ERROR {type(e).__name__}: {e}")
+    if informe and not check:
+        txt = time.strftime("M5 motores %d-%m %H:%M\n") + "\n".join(informe) + "\n"
+        for p in (f"{LOGDIR}/informe-{time.strftime('%Y%m%d-%H%M')}.txt", f"{LOGDIR}/ultimo.txt"):
+            open(p, "w").write(txt)
+
+
+if __name__ == "__main__":
+    main()

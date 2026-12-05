@@ -1,0 +1,34 @@
+[Unit]
+# No entrar en bucle de arranques si el OOM killer lo mata (como llama-flashnext)
+StartLimitIntervalSec=600
+StartLimitBurst=3
+Description=Gufo server - Qwen4-35B-A3B (MTP, vision) en loopback :18090
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=lasso
+Group=lasso
+SupplementaryGroups=video render
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=GUFO_IMG=ghcr.io/gufo-org/toolboxes/gufo-runtime:0.40.0
+MemoryHigh=104G
+MemoryMax=112G
+OOMPolicy=stop
+WorkingDirectory=/models
+ExecStartPre=-/usr/bin/podman rm -f gufo-qwen4
+ExecStart=/bin/bash -c '\
+  MP=/models/containers/storage/volumes/gufo-models/_data; \
+  exec /usr/bin/podman run --rm --name gufo-qwen4 --log-driver passthrough \
+    --device /dev/kfd --device /dev/dri --group-add keep-groups \
+    --ulimit memlock=-1 --security-opt label=disable \
+    -v "$MP":/models:ro -v /models/cache/gufo:/cache:rw -p 127.0.0.1:18090:8080 "$GUFO_IMG" \
+    gufo serve --host 0.0.0.0 --port 8080 --sessions 2 llm \
+      -m /models/qwen4-35b-a3b-q4/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf \
+      --mmproj /models/qwen4-35b-a3b-q4/mmproj-BF16.gguf \
+      --speculative mtp --context 1048576 \
+      --cache-ram-bytes 17179869184 --cache-disk /cache --cache-disk-bytes 34359738368 \
+      --served-model-name qwen4-35b-a3b'
+ExecStop=/usr/bin/podman stop -t 30 gufo-qwen4
+Restart=on-failure

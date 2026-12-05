@@ -1,5 +1,5 @@
 #!/bin/bash
-# m5-swap-run <qwen|sincensura|deepseek> — `cmd` de llama-swap para los modelos grandes.
+# m5-swap-run <qwen|sincensura|deepseek|qwen4> — `cmd` de llama-swap para los modelos grandes.
 # llama-swap NO lanza el motor directamente: se lo pide a m5-model (que sigue siendo la
 # unica autoridad de "solo un motor grande a la vez", centinela y llama-guard) y luego se
 # queda en primer plano mientras la unidad systemd este viva. Asi brush-server, llama-guard
@@ -10,7 +10,8 @@ case "${1:-}" in
   qwen)       unit=llama-flashnext ;;
   sincensura) unit=llama-uncensored ;;
   deepseek)   unit=llama-ds41 ;;
-  *) echo "uso: m5-swap-run qwen|sincensura|deepseek" >&2; exit 2 ;;
+  qwen4)      unit=llama-qwen4 ;;
+  *) echo "uso: m5-swap-run qwen|sincensura|deepseek|qwen4" >&2; exit 2 ;;
 esac
 trap 'exit 0' TERM INT
 if ! systemctl is-active -q "$unit"; then

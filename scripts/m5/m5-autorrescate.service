@@ -1,0 +1,6 @@
+[Unit]
+Description=Autorrescate del M5: si el motor no responde, lo reinicia; si insiste, reinicia la maquina
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/m5-autorrescate

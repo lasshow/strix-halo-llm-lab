@@ -4,6 +4,24 @@ Orden cronológico inverso. Incluye las conclusiones que resultaron ser **falsas
 
 ---
 
+## H-071 · Qwen4-35B-A3B lee de verdad 1M de tokens: aguja encontrada a 128k, 500k y 990k (2026-12-05)
+
+**Estado: medido (una pasada por escalón). Qwen4 queda integrado como modelo A DEMANDA vía llama-swap; producción sigue en Flash-Next.**
+
+- Gufo 0.40.0, `--context 1048576`. Tokens reales (usage del servidor): 127.965 → 1,4 min (2.600 t/s de lectura); 500.145 → 4,1 min (2.038 t/s); 990.202 → 10,3 min (1.601 t/s). Las tres con `finish=stop` y la aguja correcta.
+- **Corrige H-070**: allí la ventana se dio como «útil hasta 262k» porque el barrido no pasó de ahí. Ahora está medida hasta 990k.
+- Límite: una aguja a mitad de un relleno repetitivo = recuperación, no razonamiento sobre 1M. Sin repetición ni medida de memoria pico.
+- Coste práctico: un documento de ~1M tarda ~10 min solo en leerse antes del primer token.
+
+Integración (mismo día):
+- `llama-qwen4` (Gufo, loopback :18090) tras llama-swap como `qwen4-35b-a3b`; `m5-swap-run`/`m5-swap-stop` admiten `qwen4` (`scripts/llama-swap/`).
+- `m5-engines-update` alinea ahora las unidades Gufo a demanda (`llama-qwen4`, `llama-uncensored`) con la imagen de producción mediante el drop-in `61-gufo-imagen.conf` (función `gufo_hermanas`). Hallazgo colateral: `llama-uncensored` seguía en Gufo 0.28.1. Probadas las tres en 0.40.0 por llama-swap: sincensura 32 t/s, Qwen4 95 t/s, Flash-Next 72 t/s (código corto, una pasada).
+- `m5-autorrescate` (timer 5 min) prueba con un chat real el modelo que esté cargado, así que también vigila a Qwen4 (`scripts/m5/`).
+
+Evidencias: `benchmarks/h071-qwen4-1m-20261205/`.
+
+---
+
 ## H-070 · Qwen4-35B-A3B en Gufo 0.40.0 gana a Flash-Next en velocidad (1,4–1,7×) y aguanta la ventana completa de 262k (2026-12-04)
 
 **Estado: medido con la batería completa (velocidad por familia + calidad con verificadores + barrido de contexto con aguja). No cambia producción: es un hallazgo de comparación, no un despliegue.**

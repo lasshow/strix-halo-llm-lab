@@ -1,0 +1,10 @@
+[Unit]
+Description=Comprueba cada 5 min que el M5 responde de verdad (chat real)
+
+[Timer]
+OnBootSec=8min
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

@@ -1,17 +1,23 @@
 #!/bin/bash
-# m5-swap-stop <qwen|sincensura|deepseek> — `cmdStop` de llama-swap.
+# m5-swap-stop <qwen|sincensura|deepseek|qwen4> — `cmdStop` de llama-swap.
 set -u
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
 case "${1:-}" in
   qwen)       unit=llama-flashnext;  cont=gufo-flashnext ;;
   sincensura) unit=llama-uncensored; cont=gufo-uncensored ;;
   deepseek)   unit=llama-ds41;       cont=gufo-ds41 ;;
+  qwen4)      unit=llama-qwen4;      cont=gufo-qwen4 ;;
   *) exit 2 ;;
 esac
 # Si m5-model sigue esperando a que este motor quede sano (lo descargan a mitad de carga),
 # matarlo: si no, m5-swap-run no termina y llama-swap no arranca el siguiente modelo hasta
 # que m5-model agota su espera de 10 min (visto en H-058 con dos clientes a la vez).
 sudo -n pkill -TERM -f "^/bin/bash /usr/local/bin/m5-model $1\$" 2>/dev/null || true
+# 08-nov-2026: al descargar qwen para cargar otro, llama-guard (timer 5 min) podia
+# rearrancarlo en el hueco entre este stop y el centinela que pone m5-model -> qwen
+# volvia, el m5-swap-run de qwen no salia y llama-swap se quedaba 15 min colgado.
+# Pausa temporal en tmpfs: llama-guard la respeta 15 min y luego la ignora.
+[ "$1" = qwen ] && sudo -n touch /run/llama-guard.swap-pause
 sudo -n systemctl stop "$unit"
 podman rm -f "$cont" >/dev/null 2>&1 || true
 # DeepSeek y sin censura ponen el centinela para que llama-guard no levante qwen encima.

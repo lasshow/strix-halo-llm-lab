@@ -42,7 +42,7 @@ Medido con `llama.cpp` sobre Vulkan/RADV. `pp` = prefill (leer el prompt), `tg` 
 | Modelo | Params (activos) | Cuant. | Tamaño | pp t/s | tg t/s | Veredicto |
 |---|---|---|---|---|---|---|
 | **Qwen3.8-Flash-Next + MTP, motor Gufo 0.17.0** | 177B MoE (~6B) | UD-Q4_K_XL | 111 GB | **~1.400** ¶ | 25–67 ¶ | ⭐ En producción desde el 2026-10-17 (2 × 262k, visión) — H-049/H-051 |
-| **Qwen4-35B-A3B + MTP, motor Gufo 0.40.0** | 35B MoE (~3,2B activos) | UD-Q4_K_XL | 37 GB | 2.475–3.003 ∿ | **65–107 ∿** | ⭐ Candidato a producción (1,4–1,7× Flash-Next, 262k, visión) — H-070 |
+| **Qwen4-35B-A3B + MTP, motor Gufo 0.40.0** | 35B MoE (~3,2B activos) | UD-Q4_K_XL | 37 GB | 2.475–3.003 ∿ | **65–107 ∿** | ⭐ Candidato a producción (1,4–1,7× Flash-Next, 1M medido, visión; a demanda en llama-swap) — H-070, H-071 |
 | Qwen3.8-Flash-Next + MTP, llama.cpp | 177B MoE (~6B) | UD-IQ4_XS | 87 GiB | ~400 § | 28,7–45,9 § | Producción hasta el 2026-10-17 (MTP n-max 2, `-np 2`, 262k) |
 | Qwen3.8-Flash-Next sin MTP | 177B MoE (~6B) | UD-IQ4_XS | 87 GiB | 345,0 ‡ | 22,2 ‡ | Configuración anterior |
 | Qwen3.8-27B | 27B denso | Q4 | ~16 GiB | 365,1 | 13,1 | ❌ Inútil aquí |
