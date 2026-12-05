@@ -1,0 +1,26 @@
+   "completas": 5,
+   "hechos": "0/0",
+   "docs_ok": "-"
+  },
+  "T1_pid_a_esquema": {
+   "n": 10,
+   "completas": 10,
+   "hechos": "20/20",
+   "docs_ok": "10/10"
+  },
+  "T2_pid_a_armario": {
+   "n": 10,
+   "completas": 10,
+   "hechos": "20/20",
+   "docs_ok": "3/10"
+  },
+  "T3_pid_a_manguera": {
+   "n": 10,
+   "completas": 10,
+   "hechos": "30/30",
+   "docs_ok": "9/10"
+  }
+ }
+}
+informe: /home/lasso/ia/rag-14449/multisalto_qwen4_20261205.json
+ 176447

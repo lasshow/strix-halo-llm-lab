@@ -1,0 +1,23 @@
+[i] bateria: /home/lasso/strix-halo-llm-lab/private/prompts.json (8 casos con verificador)
+[i] toolchains montadas ro en /opt/tc: cargo, rustup, nvm, node_modules
+[i] sandbox verificado: sin red, sin HOME, /usr solo lectura
+
+C1  [rustc ] [X] COMPILA PERO FALLA
+      thread 'main' (352474) panicked at /var/lib/verif-sandbox/job-75ed82a7009a/main.rs:109:5:
+C2  [rustc ] [~] COMPILA (sin pruebas)
+C3  [tsc   ] [~] COMPILA (sin pruebas)
+C4  [node  ] [OK] PASA LAS PRUEBAS
+C5  [python] [X] COMPILA PERO FALLA
+      Traceback (most recent call last):
+C6  [sqlite] [OK] PASA LAS PRUEBAS
+N1  [zig   ] HERRAMIENTA AUSENTE (sin verificador)
+N2  [go    ] HERRAMIENTA AUSENTE (sin verificador)
+
+------------------------------------------------------
+  PASA LAS PRUEBAS      2   (compila y da el resultado correcto)
+  COMPILA (sin pruebas) 2   (no hay banco de pruebas para este)
+  COMPILA PERO FALLA    2   (el compilador lo acepta, el resultado es malo)
+  NO COMPILA            0
+  --- no evaluados por el banco: 2 (sin respuesta 0, herramienta ausente 2, error del banco 0)
+------------------------------------------------------
+-> /home/lasso/strix-halo-llm-lab/private/verif-qwen4-gufo-0400.json

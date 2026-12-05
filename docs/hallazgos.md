@@ -4,6 +4,20 @@ Orden cronológico inverso. Incluye las conclusiones que resultaron ser **falsas
 
 ---
 
+## H-072 · Qwen4-35B-A3B NO sustituye a Flash-Next: 2× más rápido pero pierde calidad en Q4 (2026-12-05)
+
+**Estado: medido (una pasada). Decisión: producción sigue en Flash-Next; Qwen4 queda a demanda para documentos largos (1M, H-071).**
+
+- Código verificado: Flash-Next 4/4, Qwen4 Q4 (Gufo) **2/4**, Qwen4 Q8 (llama.cpp) 4/4 → los fallos del Q4 son en gran parte de cuantización.
+- Qwen4 (Q4 y Q8) falla además la lógica R3 y cambia el sentido de una frase al corregir ortografía (E1); flojo en K2.
+- RAG multisalto 14449: 35/35 los dos (el sistema responde mucho desde SQL; la batería no discrimina modelos).
+- Velocidad: Qwen4 Q4 tg 87,5 / pp 787 vs Flash-Next 56,6 / 357 t/s. Qwen4 Q8 en llama.cpp: 43 / 258 (más lento que Flash-Next).
+- Reabrir si Gufo admite Qwen4 en Q5–Q8 (hoy solo carga la Q4) o sale un Qwen4 mayor.
+
+Evidencias: `benchmarks/h072-qwen4-calidad-20261205/`.
+
+---
+
 ## H-071 · Qwen4-35B-A3B lee de verdad 1M de tokens: aguja encontrada a 128k, 500k y 990k (2026-12-05)
 
 **Estado: medido (una pasada por escalón). Qwen4 queda integrado como modelo A DEMANDA vía llama-swap; producción sigue en Flash-Next.**

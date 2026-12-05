@@ -1,0 +1,44 @@
+{
+ "C1": {
+  "veredicto": "COMPILA PERO FALLA",
+  "con_pruebas": true,
+  "log": "thread 'main' (352474) panicked at /var/lib/verif-sandbox/job-75ed82a7009a/main.rs:109:5:\nassertion `left == right` failed: PT1H30M15S\n  left: None\n right: Some(5415)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+  "lineas_codigo": 106
+ },
+ "C2": {
+  "veredicto": "COMPILA (sin pruebas)",
+  "con_pruebas": false,
+  "log": "(envuelto en fn main: la respuesta era un fragmento)\n",
+  "lineas_codigo": 5
+ },
+ "C3": {
+  "veredicto": "COMPILA (sin pruebas)",
+  "con_pruebas": false,
+  "log": "",
+  "lineas_codigo": 76
+ },
+ "C4": {
+  "veredicto": "PASA LAS PRUEBAS",
+  "con_pruebas": true,
+  "log": "PRUEBAS-OK",
+  "lineas_codigo": 18
+ },
+ "C5": {
+  "veredicto": "COMPILA PERO FALLA",
+  "con_pruebas": true,
+  "log": "Traceback (most recent call last):\n  File \"/var/lib/verif-sandbox/job-efed87a14c89/a.py\", line 36, in <module>\n    assert [t[0] for t in _r] == [\"10.0.0.1\", \"10.0.0.2\"], f\"orden/claves mal: {_r}\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: orden/claves mal: [('10.0.0.3', 1), ('10.0.0.2', 2)]",
+  "lineas_codigo": 25
+ },
+ "C6": {
+  "veredicto": "PASA LAS PRUEBAS",
+  "con_pruebas": false,
+  "log": "2024,8400.0,6200.0,26.19,\n2025,9700.0,7060.0,27.22,15.48\n2026,5200.0,3800.0,26.92,-46.39",
+  "lineas_codigo": 21
+ },
+ "N1": {
+  "veredicto": "HERRAMIENTA AUSENTE"
+ },
+ "N2": {
+  "veredicto": "HERRAMIENTA AUSENTE"
+ }
+}
