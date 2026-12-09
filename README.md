@@ -8,14 +8,14 @@
 [![GPU](https://img.shields.io/badge/iGPU-Radeon%208060S%20gfx1151-ED1C24?style=flat-square&logo=amd&logoColor=white)](#hardware)
 [![RAM](https://img.shields.io/badge/Memoria-128%20GB%20unificados-0071C5?style=flat-square)](#hardware)
 [![OS](https://img.shields.io/badge/Fedora-44-51A2DA?style=flat-square&logo=fedora&logoColor=white)](#sistema)
-[![Motor](https://img.shields.io/badge/motor-Gufo%200.17%20(HIP)-A41E22?style=flat-square)](docs/hallazgos.md)
+[![Motor](https://img.shields.io/badge/motor-Gufo%200.41.0%20(HIP)-A41E22?style=flat-square)](docs/hallazgos.md)
 [![Banco](https://img.shields.io/badge/llama.cpp-Vulkan%20%2F%20RADV-A41E22?style=flat-square&logo=vulkan&logoColor=white)](#por-qué-vulkan-y-no-rocm)
 [![Licencia](https://img.shields.io/badge/licencia-MIT-green?style=flat-square)](LICENSE)
 
 *Todo lo que hay aquí está **medido en la máquina**, no copiado de notas de prensa.*
 *Cuando una medición desmiente a la anterior, se corrige y se deja constancia.*
 
-*Estado a **3 de noviembre de 2026**: hallazgos H-001…H-058.*
+*Estado a **9 de diciembre de 2026**: hallazgos H-001…H-073.*
 
 </div>
 
@@ -41,15 +41,15 @@ Medido con `llama.cpp` sobre Vulkan/RADV. `pp` = prefill (leer el prompt), `tg` 
 
 | Modelo | Params (activos) | Cuant. | Tamaño | pp t/s | tg t/s | Veredicto |
 |---|---|---|---|---|---|---|
-| **Qwen3.8-Flash-Next + MTP, motor Gufo 0.17.0** | 177B MoE (~6B) | UD-Q4_K_XL | 111 GB | **~1.400** ¶ | 25–67 ¶ | ⭐ En producción desde el 2026-10-17 (2 × 262k, visión) — H-049/H-051 |
-| **Qwen4-35B-A3B + MTP, motor Gufo 0.40.0** | 35B MoE (~3,2B activos) | UD-Q4_K_XL | 37 GB | 2.475–3.003 ∿ | **65–107 ∿** | ⭐ Candidato a producción (1,4–1,7× Flash-Next, 1M medido, visión; a demanda en llama-swap) — H-070, H-071 |
+| **Qwen3.8-Flash-Next + MTP, motor Gufo** (hoy 0.41.0) | 177B MoE (~6B) | UD-Q4_K_XL | 111 GB | **~1.400** ¶ | 25–67 ¶ | ⭐ En producción desde el 2026-10-17 (2 × 262k, visión, caché de contexto en disco) — H-049/H-051/H-069 |
+| **Qwen4-35B-A3B + DFlash2, motor Gufo 0.41.0** | 35B MoE (~3,2B activos) | UD-Q4_K_XL | 37 GB + 2 GB borrador | 2.475–3.056 ∿ | **74–140 ∿** | ⚡ A demanda en llama-swap (1M medido, visión). Más rápido que Flash-Next pero **pierde calidad en Q4** → no lo sustituye — H-070…H-073 |
 | Qwen3.8-Flash-Next + MTP, llama.cpp | 177B MoE (~6B) | UD-IQ4_XS | 87 GiB | ~400 § | 28,7–45,9 § | Producción hasta el 2026-10-17 (MTP n-max 2, `-np 2`, 262k) |
 | Qwen3.8-Flash-Next sin MTP | 177B MoE (~6B) | UD-IQ4_XS | 87 GiB | 345,0 ‡ | 22,2 ‡ | Configuración anterior |
 | Qwen3.8-27B | 27B denso | Q4 | ~16 GiB | 365,1 | 13,1 | ❌ Inútil aquí |
 | Qwen3-8B | 8B denso | Q4_K_M | 4,7 GiB | 1.286,8 | 45,4 | ✅ Referencia rápida |
-| GLM-5.3-Flash | 313B MoE (~18B) | UD-IQ1_S | 93 GB | 124,8 | 8,3 | ⚠️ Correcto pero 3,3× lento |
+| GLM-5.3-Flash | 313B MoE (~18B) | UD-IQ1_S | 93 GB | 124,8 | 8,3 | ⚠️ Correcto pero 3,3× lento (borrado de la máquina) |
 | **DeepSeek-V4.1-Flash, Gufo fork `feat/ds41`** | 763B MoE (~6 activos) | GSQ-RCO IQ1_M | 112 GiB + Engram en SSD | ~910–1.270 ◊ | **24,5–66,8** ◊ | ⭐ Motor de DeepSeek a demanda desde el 2026-11-03 (`m5-model deepseek`), calidad 12/12 — H-057 |
-| DeepSeek-V4.1-Flash, Strata (`strata-dsv41`) | 763B MoE (~6 activos) | IST-DAS 2.00bpw | 257 GB | 28,8–216 (≈395 a 46k ◊) | 20–29 ◊ | Reserva (`m5-model strata`): Gufo lo supera en prefill ×3 y en edición ×2,3 — H-052/H-057 |
+| DeepSeek-V4.1-Flash, Strata (`strata-dsv41`) | 763B MoE (~6 activos) | IST-DAS 2.00bpw | 257 GB | 28,8–216 (≈395 a 46k ◊) | 20–29 ◊ | Retirado: Gufo lo supera en prefill ×3 y en edición ×2,3, y Strata quitó DeepSeek en v0.2.14 — H-052/H-057/H-066 |
 
 ‡ Medido contra `llama-server` con un prompt real de **24.782 tokens**, que es el caso de
 uso de esta máquina. Las demás filas son de `llama-bench` con prompts cortos (512), donde
@@ -64,13 +64,29 @@ el resumen de un documento de 38,9k. Kernel 7.2.9, build `81ef10ea5` + parche MT
 
 ¶ Mismo banco de carga real, cifras del log de Gufo (H-049). En generación de un usuario empata con llama.cpp (mediana −2 %); la ventaja está en el prefill (×3,6), el primer turno de una conversación larga (×3,7) y la carga concurrente (87 t/s agregados frente a 38-44).
 
+∿ H-070/H-073: generación de 384 tokens en greedy (código, JSON, SQL ~130-140 t/s con DFlash2; prosa y creativo ~74-83); el prefill sale de documentos de 40k a 196k tokens. Con documentos de 30k+ el borrador MTP rinde más que DFlash2 (107 frente a 94 t/s).
+
 ◊ H-057: cliente en streaming, greedy, 512 tokens, pasada fría descartada. El 66,8 es reescribir un script de 2.412 tokens (borrador por *prompt lookup*); en prosa y código libres son ~24,5. El prefill sale de prompts de 2.412 y 46.586 tokens contra el servidor.
 
 📄 **Detalle completo, metodología y datos crudos:** [`benchmarks/`](benchmarks/) · [`benchmarks/resultados.csv`](benchmarks/resultados.csv)
 
 ---
 
-## 🆕 Lo último (septiembre–octubre 2026)
+## 🆕 Lo último (noviembre–diciembre 2026)
+
+| | Hallazgo | En una línea |
+|---|---|---|
+| H-059 · H-064 · H-067 | **La puerta nocturna funciona** | Cada versión de Gufo (0.29 → 0.41) y de kernel/Mesa se mide contra producción antes de quedarse. Hasta ahora todas igual o mejor; la sombra de concurrencia 2 de 0.34 desapareció con 0.36 (~107 t/s agregados). |
+| H-061 | **Contexto devuelto a 2 × 262.144** | Llevaba un mes a 65k sin motivo documentado y los clientes daban 400. Aguja verificada a 198k. |
+| H-062 · H-063 · H-066 | **Strata, descartado** | Frente a Gufo pierde con Qwen (30-45 frente a ~75 t/s) y con DeepSeek; además v0.2.14 retiró DeepSeek. Borrado de la máquina. |
+| H-065 | **Kernel 7.3.3: neutro** | Otra vez, el kernel es decisión de seguridad, no de rendimiento. |
+| H-068 | **DFlash2 no aplica a Flash-Next** | Gufo solo admite MTP en ese MoE. |
+| H-069 | **Caché de contexto en disco** | 32 GiB en NVMe: cuatro conversaciones de ~50k que se turnan pasan de ~30 s a **~0,5 s** hasta el primer token, y la caché sobrevive a reinicios y cambios de modelo. Coste: el arranque pasa de 21 a ~69 s. |
+| H-070 · H-071 | **Qwen4-35B-A3B: rápido y con 1M real** | 1,4–1,7× la velocidad de Flash-Next con la mitad de memoria; aguja encontrada a 128k, 500k y **990k**. |
+| H-072 | **…pero no sustituye a Flash-Next** | En Q4 falla 2 de 4 códigos y razonamientos que Flash-Next acierta; el Q8 los recupera pero solo corre en llama.cpp, más lento. |
+| H-073 | **DFlash2 en Qwen4: +29-36 % gratis** | Borrador de 2 GB de Gufo 0.41.0: código 106 → **140 t/s**, JSON +36 %, SQL +29 %, misma salida byte a byte. En documentos largos sigue ganando MTP. Desplegado en la unidad a demanda. |
+
+## Septiembre–octubre 2026
 
 | | Hallazgo | En una línea |
 |---|---|---|
@@ -137,8 +153,8 @@ Un binario compilado fuera de `/usr` arranca a mano pero falla como servicio sys
 ### 6. Un contexto de 256k no cuesta 256k de KV cache
 El modelo en producción declara ventana nativa de **262.144 tokens** y **reserva** esa
 ventana entera por slot, con dos slots simultáneos (verificado en el log). Aviso honesto:
-lo que está *medido* llega solo hasta **33k tokens** — la cifra de 256k es capacidad
-reservada, no validada de punta a punta. Es viable porque de sus 48 capas solo 12 son de atención; el resto son capas lineales de estado fijo. La caché KV apenas crece con el contexto.
+al principio solo estaba medido hasta 33k; hoy la aguja está verificada a **198k** en Flash-Next (H-061)
+y a **990k** en Qwen4-35B-A3B (H-071). Es viable porque de sus 48 capas solo 12 son de atención; el resto son capas lineales de estado fijo. La caché KV apenas crece con el contexto.
 👉 [`docs/ventana-de-contexto.md`](docs/ventana-de-contexto.md)
 
 ---
@@ -159,13 +175,17 @@ reservada, no validada de punta a punta. Es viable porque de sus 48 capas solo 1
 | | |
 |---|---|
 | **SO** | Fedora Server 44 |
-| **Kernel** | 7.3.4-200.fc44 (7.2.7 → 7.2.9 sin diferencia, H-043; 7.2.15 → 7.3.3 sin diferencia en generación, H-065; 7.3.3 → 7.3.4 igual, H-067) |
-| **Driver gráfico** | Mesa 26.2.7 · RADV · linux-firmware 20261019 |
-| **Runtime** | Gufo 0.36.0 (contenedor rootless, ROCm/HIP; Gufo desde el 2026-10-17, actualizado por la puerta nocturna); antes `llama.cpp` `81ef10ea5` + parche MTP sobre Vulkan |
+| **Kernel** | 7.3.7-200.fc44 (7.2.7 → 7.2.9 sin diferencia, H-043; 7.2.15 → 7.3.3 sin diferencia en generación, H-065; 7.3.3 → 7.3.4 igual, H-067) |
+| **Driver gráfico** | Mesa 26.2.8 · RADV · linux-firmware 20261124 |
+| **Runtime** | Gufo 0.41.0 (contenedor rootless, ROCm/HIP; Gufo desde el 2026-10-17, actualizado por la puerta nocturna); antes `llama.cpp` `81ef10ea5` + parche MTP sobre Vulkan |
 | **Arranque** | `amd_iommu=off` · `amdgpu.gttsize=126976` · `ttm.pages_limit=32505856` |
 | **Perfil** | `tuned accelerator-performance` |
 
 Con esa configuración el pool visible para inferencia es de **~124 GB**.
+
+**Modelos servidos hoy** (todos detrás de llama-swap en un único puerto, se cargan al pedirlos por nombre):
+Qwen3.8-Flash-Next (por defecto) y su variante sin censura, Qwen4-35B-A3B, DeepSeek-V4.1-Flash, Gemma 4 26B-A4B,
+Qwen3-8B, un modelo de estilo de 2B y embeddings.
 
 ### ¿Por qué Vulkan y no ROCm?
 
@@ -188,6 +208,7 @@ En `gfx1151` el backend Vulkan/RADV es hoy más rápido y muchísimo más establ
 │   ├── ventana-de-contexto.md   256k servidos, 98k verificados con aguja
 │   ├── carga-diferida-y-oom.md  La flag que duplicó el prefill y el OOM que mató la máquina
 │   ├── forks-evaluacion.md      Forks y motores alternativos evaluados
+│   ├── qwen4-banco.md           Banco A/B para Qwen4 frente a Flash-Next (H-070…H-073)
 │   ├── hallazgos.md             Bitácora de conclusiones (incluidas las erróneas)
 │   └── plan-de-pruebas.md       Hoja de ruta: texto → imagen → vídeo
 ├── benchmarks/
@@ -212,7 +233,13 @@ En `gfx1151` el backend Vulkan/RADV es hoy más rápido y muchísimo más establ
     ├── despliega-gufo.sh        Instala el drop-in y revierte solo si no queda sano en 5 min
     ├── llama-ds41.service       Unidad de DeepSeek-V4.1-Flash por Gufo IQ1_M en :8085 (H-057)
     ├── h057-*                   Cliente en streaming, campañas Gufo/Strata/DSpark y E2E del servicio (H-057)
-    ├── llama-swap/              Puerta unica :8080: config capacity, wrappers m5-swap-run/stop, despliegue, rollback y E2E (H-058)
+    ├── llama-swap/              Puerta única :8080: config capacity, wrappers m5-swap-run/stop, despliegue, rollback y E2E (H-058)
+    ├── m5/                      Unidad llama-qwen4 (DFlash2), autorrescate y puerta nocturna m5-engines-update
+    ├── h069-*                   Caché de contexto en disco: campaña multi-turno y restauración (H-069)
+    ├── h071-qwen4-1m.py         Agujas a 128k, 500k y 990k (H-071)
+    ├── h072-*                   Calidad Qwen4 Q4/Q8 frente a Flash-Next (H-072)
+    ├── h073-*                   Ventana A/B MTP viejo / MTP nuevo / DFlash2 y batería de calidad (H-073)
+    ├── banco-qwen4.sh           Orquestador del banco Qwen4
     ├── modelos/                 Batería de 14 prompts y verificador de H-039/H-041, coexistencia H-040
     ├── bench-calidad.py         Lanza la batería de calidad y guarda respuestas crudas
     ├── verifica-codigo.py       Compila y ejecuta el código que genera el modelo
@@ -256,6 +283,10 @@ La hoja de ruta completa (fases: texto → imagen → vídeo, con criterios de d
 - [x] **DeepSeek-V4.1-Flash por Gufo IQ1_M** (fork `feat/ds41`) en lugar de Strata: más rápido y 12/12; unidad [`scripts/llama-ds41.service`](scripts/llama-ds41.service) → H-057
 - [ ] DSpark para DeepSeek: liberar ~2 GiB en el host o probar `--stream-experts`.
 - [x] **Puerta única con llama-swap v269** (router `capacity`) delante de los motores grandes → H-058
+- [x] **Caché de contexto en disco** (32 GiB, sobrevive a reinicios) → H-069
+- [x] **Qwen4-35B-A3B**: velocidad, 1M de contexto y calidad → H-070, H-071, H-072 (no sustituye a Flash-Next)
+- [x] **DFlash2 en Qwen4** (Gufo 0.41.0): +29-36 % en respuestas cortas, desplegado → H-073
+- [ ] Qwen4 en Q8 servido por Gufo (recuperaría la calidad de H-072 si va rápido).
 - [ ] Repetir GLM cuando el soporte `glm5next` entre en upstream y Vulkan implemente las operaciones fusionadas que hoy se desactivan.
 
 ---

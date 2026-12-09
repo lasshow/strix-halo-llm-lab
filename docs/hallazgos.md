@@ -4,6 +4,22 @@ Orden cronológico inverso. Incluye las conclusiones que resultaron ser **falsas
 
 ---
 
+## H-073 · DFlash2 acelera Qwen4-35B-A3B un 29-36 % en respuestas cortas sin cambiar la salida; en documentos largos gana MTP (2026-12-09)
+
+**Estado: medido (2 repeticiones de velocidad, 1 pasada de calidad). Desplegado en `llama-qwen4`; producción sigue en Flash-Next.**
+
+- Gufo 0.41.0 (imagen oficial) trae drafter DFlash2 para Qwen4 y republica los pesos UD-Q4_K_XL con cabeza MTP nueva. Tres brazos en la misma ventana: MTP con pesos viejos, MTP con pesos nuevos, DFlash2.
+- DFlash2 frente a MTP viejo (decode t/s, 384 tokens, greedy): código 105,6 → **140,4** (+33 %), JSON 95,0 → 128,9 (+36 %), SQL 105,2 → 135,8 (+29 %), prosa 76,6 → 83,2 (+9 %), creativo 74,3 → 73,7 (=), 2 usuarios 109,6 → 122,6 agregados (+12 %).
+- Las respuestas tienen la **misma SHA en los tres brazos**: el borrador no cambia la salida.
+- Documento de 40.333 tokens: MTP con pesos nuevos 107,4 t/s, DFlash2 93,7, MTP viejo 93,0. Confirma la nota del autor (en 30k+ MTP gana ~15 %). Los pesos nuevos solos empeoran prosa y creativo (67 / 63 t/s).
+- Batería de calidad de H-072 contra el servicio real con DFlash2: tg mediana 87,5 → **111,5** t/s, pp 787 → 860; código 3/4 (antes 2/4, una pasada, no se atribuye al drafter), R3 y E1 siguen mal → **los fallos de calidad de H-072 no cambian**: Qwen4 sigue a demanda.
+- Despliegue: `llama-qwen4` apunta a los pesos nuevos y a `--speculative dflash2 --dflash-model …` (backup `llama-qwen4.service.bak-dflash2-*`). Verificado por llama-swap: carga con `speculative=dflash2`, visión OK, vuelta a Flash-Next OK.
+- Trampa de la ventana (primer intento perdido): parar solo el guard no basta; llama-swap/llama-flashnext seguían con la memoria y el contenedor de prueba nunca llegó a escuchar. El runner ahora para todas las unidades Gufo, borra sus contenedores y espera `/health` 200 antes de medir.
+
+Evidencias: `benchmarks/h073-qwen4-dflash2-20261209/`.
+
+---
+
 ## H-072 · Qwen4-35B-A3B NO sustituye a Flash-Next: 2× más rápido pero pierde calidad en Q4 (2026-12-05)
 
 **Estado: medido (una pasada). Decisión: producción sigue en Flash-Next; Qwen4 queda a demanda para documentos largos (1M, H-071).**

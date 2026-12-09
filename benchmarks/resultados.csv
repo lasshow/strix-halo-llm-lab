@@ -157,3 +157,5 @@ fecha,modelo,params_totales,params_activos,arquitectura,cuantizacion,tamano_gb,b
 2026-12-04,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,UD-Q4_K_XL,37,Gufo 0.40.0 Vulkan/RADV,,,262144,98172,2671.9,91.0,59b7165 gufo0.40.0,off,H-070 barrido contexto (aguja OK)
 2026-12-04,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,UD-Q4_K_XL,37,Gufo 0.40.0 Vulkan/RADV,,,262144,149868,2564.1,111.2,59b7165 gufo0.40.0,off,H-070 barrido contexto (aguja OK)
 2026-12-04,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,UD-Q4_K_XL,37,Gufo 0.40.0 Vulkan/RADV,,,262144,196308,2475.0,111.1,59b7165 gufo0.40.0,off,H-070 barrido contexto (aguja OK)
+2026-12-09,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,UD-Q4_K_XL (0.41.0),37,Gufo 0.41.0 Vulkan/RADV,,,1048576,62,,140.4,gufo0.41.0,off,H-073 DFlash2 codigo 384 tok greedy (MTP viejo 105.6)
+2026-12-09,Qwen4-35B-A3B,35B,3.2B derivado,MoE disperso,UD-Q4_K_XL (0.41.0),37,Gufo 0.41.0 Vulkan/RADV,,,1048576,40333,3055.6,93.7,gufo0.41.0,off,H-073 DFlash2 resumen largo (MTP nuevo 107.4)

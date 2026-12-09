@@ -1,0 +1,6 @@
+09:44:11 INICIO
+09:44:44 carga qwen4 200
+09:45:57 bateria rc=0
+09:46:02 verif rc=3
+09:46:02 FIN
+09:47:26 vuelta Flash-Next 200
