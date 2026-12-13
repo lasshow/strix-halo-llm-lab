@@ -36,7 +36,7 @@ bash "$LAB/scripts/h074-qwen4-calidad.sh" qwen4-q8kxl "$Q8"; log "bateria rc=$?"
 $SSH "bash ~/qwen4_rag.sh qwen4-q8kxl $Q8" > "$L/multisalto-qwen4-q8kxl.txt" 2>&1; log "rag rc=$?"
 COD=$(grep -h "codigo:" "$L/runner.log" | grep "\[qwen4-q8kxl\]" | tail -1 | sed 's/.*codigo: //')
 TG=$(grep -h "tg mediana" "$L"/bateria-qwen4-q8kxl.txt 2>/dev/null | tail -1)
-RAG=$(grep -oE '"total": *[^,}]*' "$L/multisalto-qwen4-q8kxl.txt" | tail -1)
+RAG=$($SSH "python3 -c \"import json,statistics as s;d=json.load(open('/home/lasso/ia/rag-14449/multisalto_qwen4-q8kxl_20261205.json'));t=d['total'];print(str(t['completas'])+'/'+str(t['n'])+' completas, mediana '+str(round(s.median(x['ms'] for x in d['detalle'])/1000))+' s/pregunta')\"" 2>/dev/null)
 log "FIN"
 avisa "✅ H-075 Qwen4 Q8_K_XL (Gufo 0.42) medido, Flash-Next de vuelta.
 Código: ${COD:-?} | ${TG:-sin tg} | RAG 14449: ${RAG:-?}"

@@ -45,7 +45,7 @@ avisa "H-074 2/4: código que pasa pruebas — Q4: $(linea_codigo qwen4-q4-gufo-
 
 log "Fase 3: RAG multisalto F16"
 $SSH "bash ~/qwen4_rag.sh qwen4-f16 $F16" > "$L/multisalto-qwen4-f16.txt" 2>&1; log "fase3 rc=$?"
-RAG=$(grep -oE '"total": *[^,}]*' "$L/multisalto-qwen4-f16.txt" | tail -1)
+RAG=$($SSH "python3 -c \"import json,statistics as s;d=json.load(open('/home/lasso/ia/rag-14449/multisalto_qwen4-f16_20261205.json'));t=d['total'];print(str(t['completas'])+'/'+str(t['n'])+' completas, mediana '+str(round(s.median(x['ms'] for x in d['detalle'])/1000))+' s/pregunta')\"" 2>/dev/null)
 avisa "H-074 3/4: RAG 14449 F16 → ${RAG:-sin dato (mira multisalto-qwen4-f16.txt)}"
 
 log "Fase 4: aguja 1M F16"
