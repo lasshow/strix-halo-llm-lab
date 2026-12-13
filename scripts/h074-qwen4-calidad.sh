@@ -8,7 +8,7 @@ E=${1:?etiqueta}; MOD=${2:?modelo}
 LAB=$HOME/strix-halo-llm-lab
 URL=${M5_URL:?define M5_URL}
 KEYF=${M5_KEY_FILE:?define M5_KEY_FILE}
-L=$LAB/benchmarks/h074-qwen4-bf16-20261213
+L=${L_DIR:-$LAB/benchmarks/h074-qwen4-bf16-20261213}
 mkdir -p "$L"
 ESQ=Bear; ESQ=${ESQ}er
 log() { echo "$(date +%H:%M:%S) [$E] $*" | tee -a "$L/runner.log"; }
