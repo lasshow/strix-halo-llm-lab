@@ -7,10 +7,10 @@ Al acabar (o fallar) devuelve produccion a Flash-Next y quita el centinela.
 """
 import json, os, random, threading, time, urllib.request
 
-OUT_DIR = "/var/lib/qwen4-1m"
+OUT_DIR = os.environ.get("QWEN4_1M_DIR", "/var/lib/qwen4-1m")
 RES = OUT_DIR + "/resultados.txt"
 URL = "http://127.0.0.1:8080/v1/chat/completions"
-MODELO = "qwen4-35b-a3b"
+MODELO = os.environ.get("QWEN4_1M_MODELO", "qwen4-35b-a3b")  # H-074: tambien qwen4-35b-a3b-f16
 CENTINELA = "/etc/llama-guard.disable"
 CTX = 1048576
 OBJETIVOS = [128_000, 500_000, 990_000]

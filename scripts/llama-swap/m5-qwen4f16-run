@@ -1,0 +1,22 @@
+#!/bin/bash
+# m5-qwen4f16-run <puerto> — `cmd` de llama-swap para Qwen4-35B-A3B F16 (H-074).
+# Pesos oficiales BF16 de unsloth convertidos a F16 con llama-quantize (BF16 en Vulkan va a ~5 t/s,
+# F16 a ~24 sin borrador). llama.cpp de /models/llama-qwen4 (Gufo no carga F16), MTP Q8 n-max 3,
+# contexto nativo 1M, sin vision (110 GB usados, ~13 libres). No convive con nada grande. Mientras vive
+# mantiene /etc/llama-guard.disable para que llama-guard no levante Flash-Next encima.
+set -u
+D=/models/gguf/qwen4-bf16
+if motivo=$(/usr/local/bin/m5-ocupado brush); then echo "M5 ocupado, no se carga qwen4 F16: $motivo" >&2; exit 1; fi
+for u in llama-flashnext llama-uncensored llama-ds41 llama-qwen4 llama-qwen4abl; do
+  if systemctl is-active -q "$u"; then echo "$u vivo: no se carga qwen4 F16 encima" >&2; exit 1; fi
+done
+sudo -n touch /etc/llama-guard.disable
+/models/llama-qwen4/build/bin/llama-server --port "$1" --host 127.0.0.1 \
+  -m $D/F16/Qwen4-35B-A3B-F16-00001-of-00003.gguf \
+  -md $D/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf --spec-type draft-mtp --spec-draft-n-max 3 -ngld 99 \
+  -ngl 99 -fa on -c 1048576 -np 1 --jinja --lazy-mode on --no-webui --alias qwen4-35b-a3b-f16 &
+pid=$!
+trap 'kill -TERM $pid 2>/dev/null; wait $pid; sudo -n rm -f /etc/llama-guard.disable; exit 0' TERM INT
+wait $pid; rc=$?
+sudo -n rm -f /etc/llama-guard.disable
+exit $rc
