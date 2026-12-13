@@ -1,0 +1,7 @@
+09:33 INICIO prueba 1M de Qwen4 (escalones 128k / 500k / 990k)
+09:39 ESCALON 1: 127,965 tokens reales, 5.5 min (392 t/s de lectura), finish=stop, aguja ENCONTRADA -> respuesta: 'TX-709382' (esperado TX-709382)
+10:09 ESCALON 2: 500,145 tokens reales, 30.5 min (273 t/s de lectura), finish=stop, aguja ENCONTRADA -> respuesta: 'TX-255368' (esperado TX-255368)
+11:29 ESCALON 3: 990,202 tokens reales, 79.9 min (206 t/s de lectura), finish=stop, aguja ENCONTRADA -> respuesta: 'TX-848992' (esperado TX-848992)
+11:29 Devolviendo produccion a Flash-Next...
+11:31 Flash-Next de vuelta: length
+11:31 FIN
