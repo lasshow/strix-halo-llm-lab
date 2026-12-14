@@ -4,6 +4,20 @@ Orden cronológico inverso. Incluye las conclusiones que resultaron ser **falsas
 
 ---
 
+## H-078 · Con un jefe en la nube que prepara y demuestra el encargo, Qwen4 local aprueba a la primera encargos reales de PCB (2026-12-14)
+
+**Estado: medido en 5 encargos reales (4 con jefe + 1 sin jefe) y 1 control con Opus 5. Muestra pequeña.**
+
+- Montaje: jefe gpt-6.3-astra (mide la placa, escribe BRIEF/hitos/oráculo/juez y demuestra la solución en copia limpia) → agente Qwen4-35B-A3B en el M5 (Gufo 0.42 + DFlash2, 2 asientos) → juez con tope 3 → re-verificación del orquestador antes de fusionar.
+- Sin jefe: 3/3 iteraciones y ~2 h (M8). Con jefe: **4/4 aprobados en la 1.ª iteración** (8-24 min, 0-1 empujones), incluido mover 4 piezas y re-enrutar.
+- Control: Opus 5 hizo el mismo M6 en 5 min frente a 24 de Qwen4, con **placa idéntica** (1193 pistas, 358 vías, 2036,96 mm). Con el encargo bien preparado, el agente cambia el tiempo, no el resultado.
+- Coste: jefe ~110-150k tokens por encargo, una vez; la ejecución sale gratis en el M5.
+- Límite: el agente reproduce un plan ya demostrado por el jefe; nada medido en placa real.
+
+Evidencias: `benchmarks/h078-asientos-jefe-20261214/`.
+
+---
+
 ## H-073 · DFlash2 acelera Qwen4-35B-A3B un 29-36 % en respuestas cortas sin cambiar la salida; en documentos largos gana MTP (2026-12-09)
 
 **Estado: medido (2 repeticiones de velocidad, 1 pasada de calidad). Desplegado en `llama-qwen4`; producción sigue en Flash-Next.**

@@ -1,0 +1,7 @@
+encargo,tipo,jefe,prep_jefe_min,prep_jefe_tokens,agente,iteracion_aprobada,tope,empujones,min_agente,resultado
+M8 fiduciales,DFM sin cobre,ninguno,,,Qwen4-35B-A3B local,3,3,,~120,aprobado (2 rechazos previos)
+M1 vias GND TVS/regulador,EMC anade vias,gpt-6.3-astra high,8,109000,Qwen4-35B-A3B local,1,3,1,23,aprobado
+M5 vias EP modulo radio,EMC anade 29 vias,gpt-6.3-astra high,10,144000,Qwen4-35B-A3B local,1,3,0,14,aprobado
+M10 serigrafia,DFM solo serigrafia,gpt-6.3-astra high,7,115000,Qwen4-35B-A3B local,1,3,0,8,aprobado
+M6 desacoplo,EMC mueve 4 piezas y re-enruta,gpt-6.3-astra high,14,152000,Qwen4-35B-A3B local,1,3,1,24,aprobado (fusionado)
+M6 desacoplo (control),mismo encargo,gpt-6.3-astra high,(el mismo),,Claude Opus 5 (nube),1,3,0,5,aprobado; placa identica a la de Qwen4
