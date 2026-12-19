@@ -1,0 +1,33 @@
+[i] bateria: /home/lasso/strix-halo-llm-lab/private/prompts.json (27 casos)
+[1/27] R1 (razonamiento) ... 186 tok, pp 122.8 tg 24.6, 42.08s
+[2/27] R2 (razonamiento) ... 518 tok, pp 174.8 tg 24.4, 21.61s
+[3/27] R3 (logica) ... 68 tok, pp 167.0 tg 24.4, 3.17s
+[4/27] C1 (codigo) ... 788 tok, pp 201.7 tg 24.3, 33.05s
+[5/27] C2 (codigo) ... 100 tok, pp 180.8 tg 24.5, 4.67s
+[6/27] C3 (codigo) ... 344 tok, pp 192.0 tg 24.3, 14.64s
+[7/27] C4 (codigo) ... 88 tok, pp 171.2 tg 24.6, 4.03s
+[8/27] C5 (codigo) ... 146 tok, pp 199.6 tg 24.5, 6.48s
+[9/27] C6 (codigo) ... 206 tok, pp 181.0 tg 24.5, 8.84s
+[10/27] N1 (codigo-nuevo) ... 713 tok, pp 190.1 tg 24.4, 29.77s
+[11/27] N2 (codigo-nuevo) ... 186 tok, pp 181.4 tg 24.4, 8.11s
+[12/27] N3 (codigo-nuevo) ... 581 tok, pp 182.6 tg 24.4, 24.28s
+[13/27] N4 (codigo-nuevo) ... 264 tok, pp 150.8 tg 24.6, 11.14s
+[14/27] J1 (json) ... 58 tok, pp 198.7 tg 24.5, 2.9s
+[15/27] J2 (json) ... 90 tok, pp 210.0 tg 24.5, 4.24s
+[16/27] E1 (castellano) ... 43 tok, pp 180.1 tg 24.6, 2.16s
+[17/27] E2 (castellano) ... 125 tok, pp 184.4 tg 23.9, 5.68s
+[18/27] E3 (castellano) ... 65 tok, pp 190.7 tg 31.6, 2.51s
+[19/27] G1 (ingles) ... 34 tok, pp 164.7 tg 23.9, 1.87s
+[20/27] G2 (ingles) ... 58 tok, pp 127.7 tg 24.6, 2.74s
+[21/27] Z1 (chino) ... 23 tok, pp 151.2 tg 24.2, 1.34s
+[22/27] Z2 (chino) ... 39 tok, pp 117.7 tg 24.1, 1.93s
+[23/27] I1 (instrucciones) ... 32 tok, pp 197.1 tg 24.5, 1.72s
+[24/27] I2 (instrucciones) ... 37 tok, pp 140.4 tg 24.5, 1.87s
+[25/27] I3 (instrucciones) ... 26 tok, pp 123.6 tg 24.4, 1.38s
+[26/27] K1 (conocimiento) ... 204 tok, pp 144.3 tg 24.5, 8.7s
+[27/27] K2 (conocimiento) ... 172 tok, pp 159.6 tg 24.5, 7.41s
+
+27/27 respuestas
+tg mediana 24.5 t/s | pp mediana 180.1 t/s
+vacias: ninguna
+-> /home/lasso/strix-halo-llm-lab/private/resp-ds1017-t1.json

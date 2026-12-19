@@ -1,0 +1,44 @@
+{
+ "C1": {
+  "veredicto": "NO COMPILA",
+  "con_pruebas": true,
+  "log": "error[E0277]: can't compare `&char` with `char`\n  --> /var/lib/verif-sandbox/job-340ffbc2e77a/main.rs:44:14\n   |\n44 |         if c == 'D' {\n   |              ^^ no implementation for `&char == char`\n   |\n   = help: the trait `PartialEq<char>` is not implemented for `&char`\nhelp: consider dereferencing here\n   |\n44 |         if *c == 'D' {\n   |            +\n\nerror[E0277]: can't compare `&char` with `char`\n  --> /var/lib/verif-sandbox/job-340ffbc2e77a/main.rs:54:21\n   |\n54 |         } else if c == 'T' {\n   |                     ^^ no implementation for `&char == char`\n   |\n   = help: the trait `PartialEq<char>` is not implemented for `&char`\nhelp: consider dereferencing here\n   |\n54 |         } else if *c == 'T' {\n   |                   +\n\nerror[E0308]: mismatched types\n  --> /var/lib/verif-sandbox/job-340ffbc2e77a/main.rs:57:22\n   |\n57 |             num.push(c);\n   |                 ---- ^ expected `char`, found `&char`\n   |                 |\n   |                 arguments to this method are incorrect\n   |\nnote: method defined here\n  --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/alloc/src/string.rs:1421:11\nhelp: consider dereferencing the borrow\n   |\n57 |             num.push(*c);\n   |                      +\n\nerror[E0308]: mismatched types\n  --> /var/lib/verif-sandbox/job-340ffbc2e77a/main.rs:64:29\n   |\n64 |     if chars.peek() == Some('T') {\n   |                        ---- ^^^ expected `&char`, found `char`\n   |                        |\n   |                    ",
+  "lineas_codigo": 121
+ },
+ "C2": {
+  "veredicto": "COMPILA (sin pruebas)",
+  "con_pruebas": false,
+  "log": "(envuelto en fn main: la respuesta era un fragmento)\n",
+  "lineas_codigo": 5
+ },
+ "C3": {
+  "veredicto": "COMPILA (sin pruebas)",
+  "con_pruebas": false,
+  "log": "",
+  "lineas_codigo": 49
+ },
+ "C4": {
+  "veredicto": "PASA LAS PRUEBAS",
+  "con_pruebas": true,
+  "log": "PRUEBAS-OK",
+  "lineas_codigo": 14
+ },
+ "C5": {
+  "veredicto": "PASA LAS PRUEBAS",
+  "con_pruebas": true,
+  "log": "PRUEBAS-OK",
+  "lineas_codigo": 15
+ },
+ "C6": {
+  "veredicto": "COMPILA PERO FALLA",
+  "con_pruebas": false,
+  "log": "2024: retencion '0.261904761904762', esperaba 26.19 +-0.05",
+  "lineas_codigo": 27
+ },
+ "N1": {
+  "veredicto": "HERRAMIENTA AUSENTE"
+ },
+ "N2": {
+  "veredicto": "HERRAMIENTA AUSENTE"
+ }
+}

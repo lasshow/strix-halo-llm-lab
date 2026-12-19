@@ -4,6 +4,22 @@ Orden cronológico inverso. Incluye las conclusiones que resultaron ser **falsas
 
 ---
 
+## H-080 · Segunda pasada DeepSeek 1214 vs 1017: el 1214 vuelve a ganar en código e instrucciones; los dos recuperan 3/3 agujas hasta 990k tokens (2026-12-19)
+
+**Estado: medido (1 pasada de calidad a temperatura 1 por brazo + contexto largo a 128k/500k/990k, misma ventana 10:01-11:12). Producción restaurada en Flash-Next.**
+
+- Cambio previo: `llama-ds41` y `llama-ds41-1214` pasan de `--context 262144` a `--context 1048576` (1M nativo). Backups `.bak-h079-*`.
+- Calidad a temperatura 1 (H-079 fue greedy): código 1214 **4 pasan / 2 sin pruebas / 0 fallan**; 1017 **2 pasan, 1 no compila (C1 rust), 1 compila pero falla (C6 sqlite)**. El 1214 repite el 4/4 de H-079; el 1017 empeora con muestreo.
+- Instrucciones: I2 (planetas por tamaño) el 1017 vuelve a invertir Mercurio y Venus (2/2 pasadas); el 1214 acierta. J1 el 1017 vuelve a poner «euros» en vez de EUR (2/2). I3 (12 palabras) fallan los dos esta vez (1214 13, 1017 15). R2 (trenes) esta vez aciertan los dos 11:06: el bucle del 1017 en H-079 no es sistemático.
+- Velocidad: decode mediano 1214 19,4 t/s vs 1017 24,5 (repite el −20 % de H-079).
+- Contexto largo (3 agujas al 20/50/85 %, prompt real 128.211 / 500.123 / 990.036 tokens): **3/3 en los tres escalones en ambos**. Prefill 1214 1127 → 1012 → 883 t/s (115 / 496 / 1123 s); 1017 1182 → 1050 → 912 t/s (110 / 478 / 1088 s). El streaming de expertos del 1214 solo cuesta ~3-5 % en prefill largo.
+- Conclusión: en dos pasadas el 1214 nunca pierde frente al 1017 en calidad y empata en contexto; el 1017 solo gana en velocidad de generación. Candidato a quedarse: 1214.
+- Incidencia: al restaurar producción (11:12:37) llama-swap recargó DeepSeek 1017 justo después del health de Flash-Next; se volvió a pedir Flash-Next a mano y quedó servido (11:13:50).
+
+Evidencias: `benchmarks/h080-ds-segunda-20261219/` (respuestas completas en `private/`, fuera del repo). Scripts: `scripts/h080-ds-segunda.sh`, `scripts/h080-ds-contexto.py`.
+
+---
+
 ## H-079 · DeepSeek V4.1 Flash 1214 (UD-IQ1_M) acierta más que el 1017 pero genera un 20 % más lento por streaming de expertos (2026-12-19)
 
 **Estado: medido (3 repeticiones de velocidad, 1 pasada de calidad por brazo, misma ventana). Producción sigue en Flash-Next; los dos DeepSeek quedan a demanda.**
