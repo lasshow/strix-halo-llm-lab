@@ -4,6 +4,20 @@ Orden cronológico inverso. Incluye las conclusiones que resultaron ser **falsas
 
 ---
 
+## H-079 · DeepSeek V4.1 Flash 1214 (UD-IQ1_M) acierta más que el 1017 pero genera un 20 % más lento por streaming de expertos (2026-12-19)
+
+**Estado: medido (3 repeticiones de velocidad, 1 pasada de calidad por brazo, misma ventana). Producción sigue en Flash-Next; los dos DeepSeek quedan a demanda.**
+
+- Brazos: 1214 = unsloth UD-IQ1_M (233 GiB) con `--stream-experts` en `llama-ds41-1214` (:18087, temp 1 / top-p 1 por defecto); 1017 = ISTA GSQ-RCO IQ1_M residente (`llama-ds41`). Gufo 0.43.0, misma batería de 27 pruebas.
+- Velocidad (decode t/s, mediana caliente, 400 tokens greedy): código 24,7 → **20,0**, prosa 24,6 → 20,4, JSON 26,8 → 19,5. El UD-IQ1_M no cabe residente en 124 GB; leer expertos del SSD cuesta ~20 %.
+- Código: empate 4 pasan / 2 compilan sin pruebas / 0 fallan en ambos (zig y go sin verificador en el M5).
+- Diferencias de calidad, todas a favor del 1214: R2 (trenes) 1214 da 11:06 correcto en 740 tokens; el 1017 entra en bucle aritmético y agota los 4096 tokens sin respuesta. I2 (planetas por tamaño) 1017 invierte Mercurio y Venus. I3 (frase de 12 palabras) 1017 escribe 14. J1 1017 pone moneda «euros» en vez de EUR.
+- Límite: una sola pasada de calidad; las diferencias son 3-4 pruebas de 27.
+
+Evidencias: `benchmarks/h078-ds1214-20261219/` (respuestas completas en `private/`, fuera del repo).
+
+---
+
 ## H-078 · Con un jefe en la nube que prepara y demuestra el encargo, Qwen4 local aprueba a la primera encargos reales de PCB (2026-12-14)
 
 **Estado: medido en 5 encargos reales (4 con jefe + 1 sin jefe) y 1 control con Opus 5. Muestra pequeña.**

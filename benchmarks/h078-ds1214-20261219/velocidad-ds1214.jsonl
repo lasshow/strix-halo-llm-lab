@@ -1,0 +1,9 @@
+{"brazo": "ds1214", "tipo": "codigo", "rep": 0, "fria": true, "n": 400, "tg": 19.37, "pp": 43.7, "fin": "length", "pared_s": 98.32, "con_timings": true}
+{"brazo": "ds1214", "tipo": "prosa", "rep": 0, "fria": false, "n": 400, "tg": 19.62, "pp": 59.6, "fin": "length", "pared_s": 21.03, "con_timings": true}
+{"brazo": "ds1214", "tipo": "json", "rep": 0, "fria": false, "n": 334, "tg": 18.38, "pp": 44.9, "fin": "stop", "pared_s": 19.12, "con_timings": true}
+{"brazo": "ds1214", "tipo": "codigo", "rep": 1, "fria": false, "n": 400, "tg": 19.75, "pp": 0, "fin": "length", "pared_s": 20.27, "con_timings": true}
+{"brazo": "ds1214", "tipo": "prosa", "rep": 1, "fria": false, "n": 400, "tg": 20.35, "pp": 0, "fin": "length", "pared_s": 19.67, "con_timings": true}
+{"brazo": "ds1214", "tipo": "json", "rep": 1, "fria": false, "n": 334, "tg": 19.52, "pp": 0, "fin": "stop", "pared_s": 17.12, "con_timings": true}
+{"brazo": "ds1214", "tipo": "codigo", "rep": 2, "fria": false, "n": 400, "tg": 20.23, "pp": 0, "fin": "length", "pared_s": 19.78, "con_timings": true}
+{"brazo": "ds1214", "tipo": "prosa", "rep": 2, "fria": false, "n": 400, "tg": 21.29, "pp": 0, "fin": "length", "pared_s": 18.8, "con_timings": true}
+{"brazo": "ds1214", "tipo": "json", "rep": 2, "fria": false, "n": 334, "tg": 20.76, "pp": 0, "fin": "stop", "pared_s": 16.09, "con_timings": true}
