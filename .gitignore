@@ -10,3 +10,6 @@ private/
 # registros crudos de sesiones de medicion (se conservan localmente,
 # no se versionan salvo que respalden un hallazgo publicado)
 benchmarks/crudo-*.jsonl
+
+# respuestas completas de la bateria (contienen datos de los prompts privados)
+benchmarks/*/resp-*.json
