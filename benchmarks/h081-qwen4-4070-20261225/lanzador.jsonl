@@ -1,0 +1,12 @@
+{"brazo": "lanzador", "tipo": "calentamiento", "rep": -1, "n": 10, "prompt": 27, "pp_n": 14, "pp": 49.0, "tg": 82.2, "borrador": 8, "aceptados": 5, "fin": "stop", "pared_s": 0.43}
+{"brazo": "lanzador", "tipo": "codigo", "rep": 0, "n": 400, "prompt": 52, "pp_n": 39, "pp": 106.8, "tg": 130.5, "borrador": 292, "aceptados": 253, "fin": "length", "pared_s": 3.51, "vacio": false}
+{"brazo": "lanzador", "tipo": "prosa", "rep": 0, "n": 400, "prompt": 55, "pp_n": 42, "pp": 108.3, "tg": 108.0, "borrador": 397, "aceptados": 199, "fin": "length", "pared_s": 4.19, "vacio": false}
+{"brazo": "lanzador", "tipo": "json", "rep": 0, "n": 400, "prompt": 59, "pp_n": 46, "pp": 111.2, "tg": 144.7, "borrador": 294, "aceptados": 251, "fin": "length", "pared_s": 3.2, "vacio": false}
+{"brazo": "lanzador", "tipo": "codigo", "rep": 1, "n": 400, "prompt": 52, "pp_n": 39, "pp": 104.8, "tg": 132.4, "borrador": 292, "aceptados": 253, "fin": "length", "pared_s": 3.46, "vacio": false}
+{"brazo": "lanzador", "tipo": "prosa", "rep": 1, "n": 400, "prompt": 55, "pp_n": 42, "pp": 113.5, "tg": 110.7, "borrador": 397, "aceptados": 199, "fin": "length", "pared_s": 4.01, "vacio": false}
+{"brazo": "lanzador", "tipo": "json", "rep": 1, "n": 400, "prompt": 59, "pp_n": 46, "pp": 105.2, "tg": 146.6, "borrador": 294, "aceptados": 251, "fin": "length", "pared_s": 3.19, "vacio": false}
+{"brazo": "lanzador", "tipo": "codigo", "rep": 2, "n": 400, "prompt": 52, "pp_n": 39, "pp": 97.5, "tg": 131.4, "borrador": 292, "aceptados": 253, "fin": "length", "pared_s": 3.46, "vacio": false}
+{"brazo": "lanzador", "tipo": "prosa", "rep": 2, "n": 400, "prompt": 55, "pp_n": 42, "pp": 107.8, "tg": 109.5, "borrador": 397, "aceptados": 199, "fin": "length", "pared_s": 4.06, "vacio": false}
+{"brazo": "lanzador", "tipo": "json", "rep": 2, "n": 400, "prompt": 59, "pp_n": 46, "pp": 105.7, "tg": 144.8, "borrador": 294, "aceptados": 251, "fin": "length", "pared_s": 3.22, "vacio": false}
+{"brazo": "lanzador", "tipo": "largo30k", "rep": 0, "n": 328, "prompt": 31451, "pp_n": 31438, "pp": 3073.3, "tg": 109.6, "borrador": 296, "aceptados": 180, "fin": "stop", "pared_s": 13.25, "aguja": true}
+{"brazo": "lanzador", "tipo": "largo100k", "rep": 0, "n": 323, "prompt": 106393, "pp_n": 106393, "pp": 2971.4, "tg": 105.6, "borrador": 292, "aceptados": 176, "fin": "stop", "pared_s": 38.9, "aguja": true}

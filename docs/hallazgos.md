@@ -4,6 +4,24 @@ Orden cronológico inverso. Incluye las conclusiones que resultaron ser **falsas
 
 ---
 
+## H-081 · Qwen4-35B-A3B en una gráfica de 16 GB: la caché de expertos de llama.cpp iguala al M5 en velocidad (2026-12-25)
+
+**Estado: medido (3 repeticiones de velocidad, 1 pasada de calidad, 1 lectura larga por brazo). Uso a demanda en el sobremesa; el M5 no cambia.**
+
+- Equipo: Ryzen 7 7800X3D, 32 GB DDR5-5200, RTX 4070 Ti Super 16 GB, Windows 11. llama.cpp b13712 CUDA, `--moe-cache-fit`, contexto 131072, greedy, sin razonamiento. Mismos prompts que H-077.
+- Decode t/s, mediana (código / prosa / JSON):
+  - UD-IQ4_XS, KV q8, MTP n2: **131 / 111 / 144**; sin MTP 96 / 97 / 99; KV 16 bits + MTP 118 / 109 / 142.
+  - UD-Q4_K_XL, KV q8, MTP n2: 103 / 92 / 123; sin MTP 87 / 92 / 94.
+  - Referencia M5 (H-077, Gufo + DFlash2, UD-Q4_K_XL): 144 / 90 / 151. Motor y cuantización distintos: compara servicios completos, no hardware.
+- Contexto largo: 106.380 tokens leídos en ~38 s (2.789 t/s) y aguja encontrada en todos los brazos; decode ~104 t/s después.
+- La RAM es el límite. Mínimo libre con el `--cache-ram` de fábrica (8 GiB): 246 MB al terminar. Con `--cache-ram 1024 -ctxcp 4`: 2,6 GB; con `--cache-ram 512 -ctxcp 2`: **3,1 GB**, misma velocidad. El UD-Q4_K_XL baja a 16 MB incluso recortado: descartado con 32 GB.
+- `-lm mmap` no mejora: 1,0 GB libres de mínimo y primera respuesta de 19 s.
+- Calidad (batería de H-072, UD-IQ4_XS): 27/27 respuestas; código 3 pasan / 2 sin pruebas / 1 falla (C5), el mismo resultado caso a caso que el UD-Q4_K_XL del M5. Se le coló una palabra en chino dentro de una respuesta en castellano (R3).
+
+Evidencias: `benchmarks/h081-qwen4-4070-20261225/`.
+
+---
+
 ## H-080 · Segunda pasada DeepSeek 1214 vs 1017: el 1214 vuelve a ganar en código e instrucciones; los dos recuperan 3/3 agujas hasta 990k tokens (2026-12-19)
 
 **Estado: medido (1 pasada de calidad a temperatura 1 por brazo + contexto largo a 128k/500k/990k, misma ventana 10:01-11:12). Producción restaurada en Flash-Next.**

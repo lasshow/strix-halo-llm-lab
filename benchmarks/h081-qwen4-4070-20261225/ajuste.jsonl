@@ -1,0 +1,36 @@
+{"brazo": "aj_iq4xs_cache1g", "tipo": "calentamiento", "rep": -1, "n": 10, "prompt": 27, "pp_n": 27, "pp": 61.2, "tg": 54.9, "borrador": 8, "aceptados": 5, "fin": "stop", "pared_s": 0.61}
+{"brazo": "aj_iq4xs_cache1g", "tipo": "codigo", "rep": 0, "n": 400, "prompt": 52, "pp_n": 39, "pp": 91.6, "tg": 134.4, "borrador": 292, "aceptados": 253, "fin": "length", "pared_s": 3.41, "vacio": false}
+{"brazo": "aj_iq4xs_cache1g", "tipo": "prosa", "rep": 0, "n": 400, "prompt": 55, "pp_n": 42, "pp": 112.9, "tg": 106.9, "borrador": 397, "aceptados": 199, "fin": "length", "pared_s": 4.12, "vacio": false}
+{"brazo": "aj_iq4xs_cache1g", "tipo": "json", "rep": 0, "n": 400, "prompt": 59, "pp_n": 46, "pp": 114.7, "tg": 145.2, "borrador": 294, "aceptados": 251, "fin": "length", "pared_s": 3.17, "vacio": false}
+{"brazo": "aj_iq4xs_cache1g", "tipo": "codigo", "rep": 1, "n": 400, "prompt": 52, "pp_n": 39, "pp": 105.9, "tg": 130.7, "borrador": 292, "aceptados": 253, "fin": "length", "pared_s": 3.44, "vacio": false}
+{"brazo": "aj_iq4xs_cache1g", "tipo": "prosa", "rep": 1, "n": 400, "prompt": 55, "pp_n": 42, "pp": 95.3, "tg": 109.3, "borrador": 397, "aceptados": 199, "fin": "length", "pared_s": 4.1, "vacio": false}
+{"brazo": "aj_iq4xs_cache1g", "tipo": "json", "rep": 1, "n": 400, "prompt": 59, "pp_n": 46, "pp": 111.8, "tg": 147.7, "borrador": 294, "aceptados": 251, "fin": "length", "pared_s": 3.12, "vacio": false}
+{"brazo": "aj_iq4xs_cache1g", "tipo": "codigo", "rep": 2, "n": 400, "prompt": 52, "pp_n": 39, "pp": 95.4, "tg": 130.3, "borrador": 292, "aceptados": 253, "fin": "length", "pared_s": 3.48, "vacio": false}
+{"brazo": "aj_iq4xs_cache1g", "tipo": "prosa", "rep": 2, "n": 400, "prompt": 55, "pp_n": 42, "pp": 112.9, "tg": 111.0, "borrador": 397, "aceptados": 199, "fin": "length", "pared_s": 3.97, "vacio": false}
+{"brazo": "aj_iq4xs_cache1g", "tipo": "json", "rep": 2, "n": 400, "prompt": 59, "pp_n": 46, "pp": 101.0, "tg": 144.2, "borrador": 294, "aceptados": 251, "fin": "length", "pared_s": 3.23, "vacio": false}
+{"brazo": "aj_iq4xs_cache1g", "tipo": "largo30k", "rep": 0, "n": 328, "prompt": 31451, "pp_n": 31438, "pp": 3069.6, "tg": 108.7, "borrador": 296, "aceptados": 180, "fin": "stop", "pared_s": 13.27, "aguja": true}
+{"brazo": "aj_iq4xs_cache1g", "tipo": "largo100k", "rep": 0, "n": 323, "prompt": 106393, "pp_n": 106380, "pp": 2990.4, "tg": 104.6, "borrador": 292, "aceptados": 176, "fin": "stop", "pared_s": 38.8, "aguja": true}
+{"brazo": "aj_iq4xs_mmap", "tipo": "calentamiento", "rep": -1, "n": 10, "prompt": 27, "pp_n": 27, "pp": 3.1, "tg": 3.9, "borrador": 8, "aceptados": 5, "fin": "stop", "pared_s": 11.02}
+{"brazo": "aj_iq4xs_mmap", "tipo": "codigo", "rep": 0, "n": 400, "prompt": 52, "pp_n": 39, "pp": 6.1, "tg": 32.1, "borrador": 292, "aceptados": 253, "fin": "length", "pared_s": 18.82, "vacio": false}
+{"brazo": "aj_iq4xs_mmap", "tipo": "prosa", "rep": 0, "n": 400, "prompt": 55, "pp_n": 42, "pp": 41.2, "tg": 81.7, "borrador": 397, "aceptados": 199, "fin": "length", "pared_s": 5.92, "vacio": false}
+{"brazo": "aj_iq4xs_mmap", "tipo": "json", "rep": 0, "n": 400, "prompt": 59, "pp_n": 46, "pp": 54.3, "tg": 124.2, "borrador": 294, "aceptados": 251, "fin": "length", "pared_s": 4.08, "vacio": false}
+{"brazo": "aj_iq4xs_mmap", "tipo": "codigo", "rep": 1, "n": 400, "prompt": 52, "pp_n": 39, "pp": 89.8, "tg": 123.6, "borrador": 292, "aceptados": 253, "fin": "length", "pared_s": 3.68, "vacio": false}
+{"brazo": "aj_iq4xs_mmap", "tipo": "prosa", "rep": 1, "n": 400, "prompt": 55, "pp_n": 42, "pp": 106.0, "tg": 107.5, "borrador": 397, "aceptados": 199, "fin": "length", "pared_s": 4.11, "vacio": false}
+{"brazo": "aj_iq4xs_mmap", "tipo": "json", "rep": 1, "n": 400, "prompt": 59, "pp_n": 46, "pp": 107.8, "tg": 142.5, "borrador": 294, "aceptados": 251, "fin": "length", "pared_s": 3.23, "vacio": false}
+{"brazo": "aj_iq4xs_mmap", "tipo": "codigo", "rep": 2, "n": 400, "prompt": 52, "pp_n": 39, "pp": 76.9, "tg": 125.5, "borrador": 292, "aceptados": 253, "fin": "length", "pared_s": 3.69, "vacio": false}
+{"brazo": "aj_iq4xs_mmap", "tipo": "prosa", "rep": 2, "n": 400, "prompt": 55, "pp_n": 42, "pp": 103.0, "tg": 106.7, "borrador": 397, "aceptados": 199, "fin": "length", "pared_s": 4.15, "vacio": false}
+{"brazo": "aj_iq4xs_mmap", "tipo": "json", "rep": 2, "n": 400, "prompt": 59, "pp_n": 46, "pp": 103.9, "tg": 141.0, "borrador": 294, "aceptados": 251, "fin": "length", "pared_s": 3.28, "vacio": false}
+{"brazo": "aj_iq4xs_mmap", "tipo": "largo30k", "rep": 0, "n": 328, "prompt": 31451, "pp_n": 31438, "pp": 2497.4, "tg": 105.2, "borrador": 296, "aceptados": 180, "fin": "stop", "pared_s": 15.71, "aguja": true}
+{"brazo": "aj_iq4xs_mmap", "tipo": "largo100k", "rep": 0, "n": 323, "prompt": 106393, "pp_n": 106380, "pp": 2773.9, "tg": 103.0, "borrador": 292, "aceptados": 176, "fin": "stop", "pared_s": 41.65, "aguja": true}
+{"brazo": "aj_q4kxl_cache1g", "tipo": "calentamiento", "rep": -1, "n": 10, "prompt": 27, "pp_n": 27, "pp": 4.1, "tg": 3.7, "borrador": 8, "aceptados": 5, "fin": "stop", "pared_s": 9.03}
+{"brazo": "aj_q4kxl_cache1g", "tipo": "codigo", "rep": 0, "n": 400, "prompt": 52, "pp_n": 39, "pp": 6.6, "tg": 30.6, "borrador": 302, "aceptados": 248, "fin": "length", "pared_s": 19.03, "vacio": false}
+{"brazo": "aj_q4kxl_cache1g", "tipo": "prosa", "rep": 0, "n": 400, "prompt": 55, "pp_n": 42, "pp": 31.5, "tg": 64.0, "borrador": 402, "aceptados": 198, "fin": "length", "pared_s": 7.59, "vacio": false}
+{"brazo": "aj_q4kxl_cache1g", "tipo": "json", "rep": 0, "n": 400, "prompt": 59, "pp_n": 46, "pp": 48.2, "tg": 99.7, "borrador": 296, "aceptados": 251, "fin": "length", "pared_s": 4.98, "vacio": false}
+{"brazo": "aj_q4kxl_cache1g", "tipo": "codigo", "rep": 1, "n": 400, "prompt": 52, "pp_n": 39, "pp": 85.9, "tg": 103.6, "borrador": 302, "aceptados": 248, "fin": "length", "pared_s": 4.33, "vacio": false}
+{"brazo": "aj_q4kxl_cache1g", "tipo": "prosa", "rep": 1, "n": 400, "prompt": 55, "pp_n": 42, "pp": 91.7, "tg": 92.8, "borrador": 402, "aceptados": 198, "fin": "length", "pared_s": 4.76, "vacio": false}
+{"brazo": "aj_q4kxl_cache1g", "tipo": "json", "rep": 1, "n": 400, "prompt": 59, "pp_n": 46, "pp": 91.0, "tg": 123.9, "borrador": 296, "aceptados": 251, "fin": "length", "pared_s": 3.73, "vacio": false}
+{"brazo": "aj_q4kxl_cache1g", "tipo": "codigo", "rep": 2, "n": 400, "prompt": 52, "pp_n": 39, "pp": 84.0, "tg": 107.3, "borrador": 302, "aceptados": 248, "fin": "length", "pared_s": 4.19, "vacio": false}
+{"brazo": "aj_q4kxl_cache1g", "tipo": "prosa", "rep": 2, "n": 400, "prompt": 55, "pp_n": 42, "pp": 81.4, "tg": 91.8, "borrador": 402, "aceptados": 198, "fin": "length", "pared_s": 4.87, "vacio": false}
+{"brazo": "aj_q4kxl_cache1g", "tipo": "json", "rep": 2, "n": 400, "prompt": 59, "pp_n": 46, "pp": 94.9, "tg": 124.2, "borrador": 296, "aceptados": 251, "fin": "length", "pared_s": 3.7, "vacio": false}
+{"brazo": "aj_q4kxl_cache1g", "tipo": "largo30k", "rep": 0, "n": 364, "prompt": 31451, "pp_n": 31438, "pp": 1911.6, "tg": 91.2, "borrador": 326, "aceptados": 201, "fin": "stop", "pared_s": 20.47, "aguja": true}
+{"brazo": "aj_q4kxl_cache1g", "tipo": "largo100k", "rep": 0, "n": 337, "prompt": 106393, "pp_n": 106380, "pp": 2296.9, "tg": 97.7, "borrador": 282, "aceptados": 195, "fin": "stop", "pared_s": 49.97, "aguja": true}
