@@ -1,0 +1,20 @@
+#!/bin/bash
+# m5-hy41-run <puerto> — `cmd` de llama-swap para Hy4.1-flash IQ2_M (bartowski) en llama.cpp
+# master 9835ebd (Vulkan). Prueba de laboratorio 26-dic-2026, no es producción.
+# Mientras vive mantiene /etc/llama-guard.disable para que llama-guard no levante Flash-Next encima.
+set -u
+/usr/local/bin/m5-asientos-check hy41 || exit 1
+if motivo=$(/usr/local/bin/m5-ocupado brush); then echo "M5 ocupado, no se carga Hy4.1: $motivo" >&2; exit 1; fi
+vivo=$(systemctl list-units --state=active,activating,deactivating --plain --no-legend 'llama-*.service' | awk '{print $1}' | grep -vE '^llama-(swap|guard)\.service$' | tr '\n' ' ')
+[ -n "$vivo" ] && { echo "$vivo vivo: no se carga Hy4.1 encima" >&2; exit 1; }
+CTX=${HY_CTX:-$(cat /models/gguf/hy41-flash/ctx 2>/dev/null || echo 262144)}
+sudo -n touch /etc/llama-guard.disable
+/models/llama-hy41/build/bin/llama-server --host 127.0.0.1 --port "$1" \
+  -m /models/gguf/hy41-flash/Hy4.1-flash-IQ2_M-00001-of-00003.gguf \
+  -ngl 99 -fa on -c "$CTX" --parallel 1 --jinja -b 2048 -ub 2048 --threads 16 \
+  --alias hy41-flash &
+pid=$!
+trap 'kill $pid 2>/dev/null; wait $pid; sudo -n rm -f /etc/llama-guard.disable; exit 0' TERM INT
+wait $pid; rc=$?
+sudo -n rm -f /etc/llama-guard.disable
+exit $rc

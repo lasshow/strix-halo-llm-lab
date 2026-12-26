@@ -4,6 +4,30 @@ Orden cronológico inverso. Incluye las conclusiones que resultaron ser **falsas
 
 ---
 
+## H-082 · Barrido de contexto real (1k → 526k tokens) en los modelos del M5: Qwen4 lee el doble de rápido que Flash-Next y aguanta el doble; Hy4.1-flash IQ2_M no compensa (2026-12-26)
+
+**Estado: medido; sin cambios en producción.** Datos en `benchmarks/h082-contexto-20261226/`, script `scripts/h082-bench-ctx.py`.
+
+- Método: por profundidad, un prompt de código real y variado (stdlib de Python barajada, sin repeticiones) con nonce delante y `cache_prompt: false` (ninguna caché RAM/disco reutiliza nada), una aguja a mitad (nº de lote inventado) y una tarea que fuerza ~250 tokens de salida. Se mide prefill (pp) y generación a esa profundidad (tg) con los `timings` del servidor, la aguja y la RAM libre del host. Hasta 32k, dos repeticiones; más allá, una. Temperatura 0, sin razonamiento.
+- Primer intento de aguja descartado: con un «código de autorización» Flash-Next se negó a darlo por «información sensible» (rechazo, no fallo de memoria). Se cambió a un número de lote.
+
+| modelo (motor) | prof. máx. probada | pp corto → largo (t/s) | tg corto → largo (t/s) | prefill a ~130k | aguja | RAM libre |
+|---|---|---|---|---|---|---|
+| Qwen4-35B-A3B Q4 (Gufo) | 525.889 | 2.800 → 3.400 (64k) → 2.919 (526k) | 90-100 → 53-56 (133-234k) → 88 (526k) | 47 s | 10/10 | 63-74 GiB |
+| Flash-Next (Gufo, MTP) | 234.508 | 1.100 → 1.700 → 1.643 | 47-52 → 42-48 | 85 s | 9/9 | ~19 GiB |
+| DeepSeek 1214 IQ1_M (llama.cpp) | 236.789 | 400 → 1.067 → 1.036 | 19,7 → 18,6 | 141 s | 9/9 | **2,4 GiB** |
+| Gemma 4 26B-A4B Q8_0 (llama.cpp) | 119.719 | 1.100 → 1.327 (8k) → 453 | 49 → 28 | 277 s (120k) | 8/8 | ~78-84 GiB |
+| Hy4.1-flash IQ2_M bartowski (llama.cpp 9835ebd) | 132.899 | 315 → 201 (64k) → 163 | 24 → 13 (64k) → 8,8 | 852 s | 8/8 | 15-20 GiB |
+
+- Qwen4: el prefill apenas cae con la profundidad (3.400 → 2.900 de 8k a 526k). Las caídas de tg a 133k-234k (53-56) y la recuperación a 88 en 526k no encajan con una degradación monótona: tratarlas como dispersión de una sola repetición hasta repetirlas.
+- Qwen4 frente a H-077 (13-dic): pp 857 entonces frente a ~3.400 hoy. Cambian la versión de Gufo y el prompt. Causa **no verificada**.
+- DeepSeek 1214 deja el host con 2,4 GiB libres a 237k: margen de OOM nulo para ir más profundo.
+- Gemma 4: único modelo cuyo prefill se hunde con la profundidad (×0,34 de 8k a 120k); útil solo en contextos cortos.
+- Hy4.1-flash: 92 GB cargado con ctx 262144 (20 GiB libres). A 250k el servidor falla con `Compute error` (`ggml_backend_sched_graph_compute_async failed with error -1`) en Vulkan. ~10× más lento que Qwen4 en prefill y en tg a profundidad. **Descartado y borrado del M5.**
+- Fallo propio del montaje: la entrada `hy41-flash` añadida a la config de llama-swap (v269, router capacity) devolvía siempre `404 no router for requested model`. Se atribuyó primero a la precarga de Flash-Next tras el restart, pero el reintento esperando a `ready` falló igual → esa explicación era **falsa**; causa real sin investigar. Se midió arrancando `llama-server` a mano con llama-swap parado y temporizador de hombre muerto.
+
+---
+
 ## H-081 · Qwen4-35B-A3B en una gráfica de 16 GB: la caché de expertos de llama.cpp iguala al M5 en velocidad (2026-12-25)
 
 **Estado: medido (3 repeticiones de velocidad, 1 pasada de calidad, 1 lectura larga por brazo). Uso a demanda en el sobremesa; el M5 no cambia.**
