@@ -4,6 +4,47 @@ Orden cronológico inverso. Incluye las conclusiones que resultaron ser **falsas
 
 ---
 
+## H-084 · llama.cpp oficial v1.2.0 sustituye a la build 81ef10ea+parche (28-sep) en los modelos de llama-swap: +64 % prefill en Qwen3-8B, +28 % embeddings, tg igual (2026-12-27)
+
+**Estado: PROMOVIDA a producción** (`/models/llama-current` → build `7b923e60`, tag v1.2.0). Vuelta atrás: `builds.sh volver`. Datos en `benchmarks/h084-llamacpp-v120-20261227/`, scripts `scripts/h084*.{sh,py}`.
+
+- Alcance: solo lo que lanza llama-swap con `llama-current` (Gemma 4 26B-A4B con MTP y visión, Qwen3-8B, Jev 2B, embeddings). Qwen4, Flash-Next y DeepSeek van con Gufo: no les afecta.
+- Método: misma ventana, llama-swap parado, los dos binarios sobre los mismos GGUF y flags de producción; pp con prompt sin caché (~6-12k), tg con 600 tokens de código, mediana de 3; smoke funcional (código con `ColaPrioridad`, visión «rojo» en Gemma, similitud coseno ordenada en embeddings). Promoción automática solo si nada baja de 97 % y todo pasa.
+
+| modelo | pp vieja → nueva | tg vieja → nueva | smoke |
+|---|---|---|---|
+| Gemma 4 26B-A4B (MTP) | 1.395 → 1.478 (+6,0 %) | 68,0 → 67,5 (−0,7 %) | OK (visión «rojo») |
+| Qwen3-8B Q4_K_M | 548 → 899 (+63,9 %) | 44,8 → 44,7 | OK |
+| Jev 2B Q8_0 | 4.430 → 5.147 (+16,2 %) | 96,0 → 95,9 | OK |
+| Embeddings 0.6B | 366 → 470 emb/s (+28,4 %) | — | OK |
+
+- Primera pasada descartada por fallo PROPIO del banco (falló igual en las dos builds): prompt de 11,7k tokens para Jev (ctx 8192) y visión con `max_tokens: 10`, en que Gemma razonaba y devolvía `content` vacío.
+- Comprobado tras promover: embeddings a través de llama-swap responde y el proceso corre desde la build nueva.
+
+---
+
+## H-083 · Repetición de H-077 con Gufo 0.45: Qwen4 Q4 empata en el RAG 14449 (35/35) y escribe un 69-95 % más rápido; sigue fallando 1 prueba de código (2026-12-27)
+
+**Estado: medido; decisión de modelo por defecto pendiente del usuario.** Datos en `benchmarks/h083-flashnext-vs-qwen4-20261227/`, script `scripts/h083-flashnext-vs-qwen4.sh` (= H-077 con otras etiquetas).
+
+| | Flash-Next | Qwen4 Q4 |
+|---|---|---|
+| código (8 casos) | pasan 4, compilan sin pruebas 2, fallan 0 | pasan 3, compilan sin pruebas 2, **falla 1 (C5, Python)** |
+| RAG 14449 multisalto | 35/35, mediana 7 s | **35/35**, mediana 7 s |
+| tg código / prosa / JSON (t/s) | 97,8 / 55,7 / 93,9 | 165,1 / 100,2 / 183,6 |
+
+- Frente a H-077 (Gufo 0.42): Qwen4 pasa de 34/35 a 35/35 en el RAG; el fallo de código C5 se repite. N1/N2 (zig, go) sin verificador en el sandbox.
+- Velocidad: tg de Flash-Next 92→98 y de Qwen4 144→165 en código respecto a H-077.
+
+---
+
+## Arreglo de montaje · `m5-swap-modelo`: añadir/quitar modelos de llama-swap con prueba previa y vuelta atrás (2026-12-27)
+
+- Causa real del `404 no router for requested model` de H-082: `/models/llama-swap/config.yaml` es de root y el script de la campaña (usuario normal) no podía escribirla; fallaba en silencio y llama-swap nunca vio la entrada. La explicación anterior (precarga) era falsa.
+- `scripts/m5-swap-modelo` (instalado en `/usr/local/bin`): copia de seguridad, edición que conserva comentarios, verificación de que solo cambia ese modelo, instancia de prueba en loopback sin hooks ni claves, reinicio y comprobación en `/v1/models`; si falla, restaura. `SOLO_PRUEBA=1` no toca producción. Probado: acepta un modelo válido, rechaza uno sin `cmd` y uno que excede la capacidad del pool (`usage (500) exceeds total (118)`).
+
+---
+
 ## H-082 · Barrido de contexto real (1k → 526k tokens) en los modelos del M5: Qwen4 lee el doble de rápido que Flash-Next y aguanta el doble; Hy4.1-flash IQ2_M no compensa (2026-12-26)
 
 **Estado: medido; sin cambios en producción.** Datos en `benchmarks/h082-contexto-20261226/`, script `scripts/h082-bench-ctx.py`.

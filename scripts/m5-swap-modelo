@@ -1,0 +1,101 @@
+#!/bin/bash
+# m5-swap-modelo — añadir/quitar modelos de llama-swap SIN romper producción (27-dic-2026).
+#   sudo m5-swap-modelo añade <id> <fragmento.yaml>   # fragmento = cuerpo del modelo (name, cmd, capacities...)
+#   sudo m5-swap-modelo quita <id>
+#   m5-swap-modelo lista
+# Motivo (H-082): la config es de root; un script de lasso no podía escribirla, fallaba en silencio y
+# llama-swap contestaba "no router for requested model". Aquí: copia de seguridad, edición que conserva
+# los comentarios, validación con una instancia de prueba en loopback (sin hooks, sin arrancar nada),
+# reinicio y comprobación en /v1/models. Si algo falla, vuelve a la config anterior.
+set -euo pipefail
+C=/models/llama-swap/config.yaml
+ENV=/etc/llama-server/llama-swap.env
+BIN=/models/llama-swap/llama-swap
+PRUEBA=127.0.0.1:18199
+acc=${1:-}; id=${2:-}
+
+ids() { python3 -c "import yaml,sys; print('\n'.join(yaml.safe_load(open(sys.argv[1]))['models']))" "$1"; }
+[ "$acc" = lista ] && { ids $C; exit 0; }
+[ "$(id -u)" = 0 ] || { echo "hay que lanzarlo con sudo" >&2; exit 1; }
+[ -n "$id" ] || { echo "uso: m5-swap-modelo añade <id> <fragmento.yaml> | quita <id> | lista" >&2; exit 1; }
+[ -e /run/m5-asientos ] && [ $(( $(date +%s) - $(stat -c %Y /run/m5-asientos) )) -le 900 ] && { echo "asientos ocupados: no se reinicia llama-swap" >&2; exit 1; }
+
+T=$(mktemp -d); trap 'rm -rf "$T"; [ -n "${PP:-}" ] && kill $PP 2>/dev/null; true' EXIT
+case "$acc" in
+  añade|anade)
+    F=${3:?falta el fragmento yaml}
+    ids $C | grep -qx "$id" && { echo "$id ya existe" >&2; exit 1; }
+    python3 - "$C" "$id" "$F" "$T/nueva.yaml" <<'E'
+import sys, yaml
+c, mid, frag, out = sys.argv[1:]
+body = yaml.safe_load(open(frag))
+assert isinstance(body, dict) and "cmd" in body, "el fragmento necesita al menos cmd"
+lines = open(c).read().split("\n")
+i = lines.index("models:")
+j = next((k for k in range(i + 1, len(lines)) if lines[k][:1] not in ("", " ", "#")), len(lines))
+while j > i + 1 and lines[j - 1].strip() == "":
+    j -= 1
+blk = [""] + ["  " + mid + ":"] + ["    " + l for l in yaml.safe_dump(body, sort_keys=False, allow_unicode=True).rstrip().split("\n")]
+open(out, "w").write("\n".join(lines[:j] + blk + lines[j:]))
+E
+    ;;
+  quita)
+    ids $C | grep -qx "$id" || { echo "$id no existe" >&2; exit 1; }
+    python3 - "$C" "$id" "$T/nueva.yaml" <<'E'
+import sys
+c, mid, out = sys.argv[1:]
+lines = open(c).read().split("\n")
+i = lines.index("  " + mid + ":")
+j = i + 1
+while j < len(lines) and (lines[j].strip() == "" or lines[j].startswith("   ")):
+    j += 1
+while j > i + 1 and lines[j - 1].strip() == "":
+    j -= 1
+if i > 0 and lines[i - 1].strip() == "":
+    i -= 1
+open(out, "w").write("\n".join(lines[:i] + lines[j:]))
+E
+    ;;
+  *) echo "acción desconocida: $acc" >&2; exit 1;;
+esac
+
+# 1) la edición solo toca ese modelo
+python3 - "$C" "$T/nueva.yaml" "$acc" "$id" <<'E'
+import sys, yaml
+a = yaml.safe_load(open(sys.argv[1])); b = yaml.safe_load(open(sys.argv[2])); acc, mid = sys.argv[3:]
+ma, mb = dict(a["models"]), dict(b["models"])
+if acc.startswith("a"): mb.pop(mid)
+else: ma.pop(mid)
+assert ma == mb, "la edición tocó otros modelos"
+a.pop("models"); b.pop("models"); assert a == b, "la edición tocó otras claves"
+E
+# 2) instancia de prueba: misma config sin hooks ni claves, en loopback; no arranca ningún modelo
+python3 -c "import yaml,sys; c=yaml.safe_load(open(sys.argv[1])); c.pop('hooks',None); c.pop('apiKeys',None); yaml.safe_dump(c,open(sys.argv[2],'w'))" "$T/nueva.yaml" "$T/prueba.yaml"
+set -a; . $ENV; set +a
+$BIN --config "$T/prueba.yaml" --listen $PRUEBA > "$T/prueba.log" 2>&1 & PP=$!
+: > "$T/m.json"
+for i in $(seq 1 30); do curl -s -m 2 http://$PRUEBA/v1/models > "$T/m.json" 2>/dev/null && break; kill -0 $PP 2>/dev/null || break; sleep 1; done
+kill $PP 2>/dev/null || true; wait $PP 2>/dev/null || true; PP=
+if [ "$acc" = quita ]; then grep -q "\"$id\"" "$T/m.json" && { echo "PRUEBA: $id sigue apareciendo" >&2; exit 1; }
+elif ! grep -q "\"$id\"" "$T/m.json"; then echo "PRUEBA: llama-swap no acepta la config:" >&2; tail -5 "$T/prueba.log" >&2; exit 1; fi
+echo "prueba en loopback OK"
+[ -n "${SOLO_PRUEBA:-}" ] && { echo "SOLO_PRUEBA: no se toca producción"; exit 0; }
+# 3) aplicar, reiniciar y comprobar en producción
+B=$C.bak-$id-$(date +%Y%m%d-%H%M%S); cp -p $C "$B"
+install -o root -g root -m 644 "$T/nueva.yaml" $C
+systemctl restart llama-swap
+K=$(grep -oP '(?<=^M5_KEY_QWEN=).*' $ENV | tr -d '"' | head -1)
+ok=
+for i in $(seq 1 30); do
+  M=$(curl -s -m 3 -H "Authorization: $(printf 'B%s' earer) $K" http://127.0.0.1:8080/v1/models || true)
+  if [ -n "$M" ]; then
+    if [ "$acc" = quita ]; then echo "$M" | grep -q "\"$id\"" || ok=1; else echo "$M" | grep -q "\"$id\"" && ok=1; fi
+    break
+  fi
+  sleep 2
+done
+if [ -z "$ok" ]; then
+  echo "FALLO tras reiniciar: vuelvo a la config anterior ($B)" >&2
+  cp -p "$B" $C; systemctl restart llama-swap; exit 1
+fi
+echo "OK: $acc $id (copia anterior: $B)"

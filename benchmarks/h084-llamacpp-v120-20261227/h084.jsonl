@@ -1,0 +1,8 @@
+{"build": "81ef10ea58fcc8a591cec50dc4b45e0bb00d9022+7fc180de", "modelo": "gemma4", "pp_prompt_n": 9908, "tg_n": 600, "pp": 1397.7, "tg": 68.0, "pps": [1494, 1398, 1394], "tgs": [70.5, 67.1, 68.0], "ok": false, "vision": ""}
+{"build": "81ef10ea58fcc8a591cec50dc4b45e0bb00d9022+7fc180de", "modelo": "qwen3-8b", "pp_prompt_n": 12637, "tg_n": 600, "pp": 554.0, "tg": 44.8, "pps": [555, 554, 547], "tgs": [44.8, 44.7, 44.8], "ok": true}
+{"build": "81ef10ea58fcc8a591cec50dc4b45e0bb00d9022+7fc180de", "modelo": "jev-2b", "error": "HTTP Error 400: Bad Request"}
+{"build": "81ef10ea58fcc8a591cec50dc4b45e0bb00d9022+7fc180de", "modelo": "embeddings", "dim": 1024, "sim_cercano": 0.9538, "sim_lejano": 0.6822, "ok": true, "emb_por_s": 361.7}
+{"build": "7b923e60af99239b876f33c192b736623ab573cf", "modelo": "gemma4", "pp_prompt_n": 9908, "tg_n": 600, "pp": 1481.5, "tg": 67.3, "pps": [1422, 1483, 1482], "tgs": [67.2, 67.3, 67.5], "ok": false, "vision": ""}
+{"build": "7b923e60af99239b876f33c192b736623ab573cf", "modelo": "qwen3-8b", "pp_prompt_n": 12637, "tg_n": 600, "pp": 903.7, "tg": 44.7, "pps": [905, 904, 902], "tgs": [44.8, 44.7, 44.7], "ok": true}
+{"build": "7b923e60af99239b876f33c192b736623ab573cf", "modelo": "jev-2b", "error": "HTTP Error 400: Bad Request"}
+{"build": "7b923e60af99239b876f33c192b736623ab573cf", "modelo": "embeddings", "dim": 1024, "sim_cercano": 0.9527, "sim_lejano": 0.68, "ok": true, "emb_por_s": 475.3}
