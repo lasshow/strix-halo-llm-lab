@@ -1,0 +1,33 @@
+[i] bateria: ~/strix-halo-llm-lab/private/prompts.json (27 casos)
+[1/27] R1 (razonamiento) ... 352 tok, pp 447.0 tg 225.0, 1.78s
+[2/27] R2 (razonamiento) ... 547 tok, pp 453.6 tg 236.9, 2.51s
+[3/27] R3 (logica) ... 63 tok, pp 333.8 tg 161.5, 0.63s
+[4/27] C1 (codigo) ... 543 tok, pp 583.4 tg 222.8, 2.67s
+[5/27] C2 (codigo) ... 134 tok, pp 564.8 tg 159.9, 1.07s
+[6/27] C3 (codigo) ... 660 tok, pp 520.2 tg 226.9, 3.13s
+[7/27] C4 (codigo) ... 101 tok, pp 409.0 tg 217.2, 0.69s
+[8/27] C5 (codigo) ... 318 tok, pp 525.1 tg 199.0, 1.81s
+[9/27] C6 (codigo) ... 352 tok, pp 386.1 tg 222.7, 1.82s
+[10/27] N1 (codigo-nuevo) ... 923 tok, pp 485.4 tg 195.0, 4.95s
+[11/27] N2 (codigo-nuevo) ... 453 tok, pp 208.8 tg 196.1, 2.8s
+[12/27] N3 (codigo-nuevo) ... 897 tok, pp 461.5 tg 200.2, 4.69s
+[13/27] N4 (codigo-nuevo) ... 293 tok, pp 362.3 tg 209.8, 1.6s
+[14/27] J1 (json) ... 59 tok, pp 528.0 tg 163.7, 0.59s
+[15/27] J2 (json) ... 106 tok, pp 540.0 tg 219.2, 0.74s
+[16/27] E1 (castellano) ... 39 tok, pp 368.1 tg 150.6, 0.49s
+[17/27] E2 (castellano) ... 180 tok, pp 437.5 tg 181.7, 1.21s
+[18/27] E3 (castellano) ... 61 tok, pp 483.9 tg 182.8, 0.52s
+[19/27] G1 (ingles) ... 36 tok, pp 460.4 tg 150.7, 0.44s
+[20/27] G2 (ingles) ... 80 tok, pp 391.7 tg 135.5, 0.77s
+[21/27] Z1 (chino) ... 21 tok, pp 333.0 tg 100.5, 0.42s
+[22/27] Z2 (chino) ... 47 tok, pp 358.3 tg 130.8, 0.52s
+[23/27] I1 (instrucciones) ... 34 tok, pp 458.3 tg 112.8, 0.5s
+[24/27] I2 (instrucciones) ... 36 tok, pp 368.5 tg 149.1, 0.43s
+[25/27] I3 (instrucciones) ... 26 tok, pp 393.3 tg 125.1, 0.36s
+[26/27] K1 (conocimiento) ... 204 tok, pp 388.9 tg 119.9, 1.88s
+[27/27] K2 (conocimiento) ... 304 tok, pp 431.1 tg 140.6, 2.35s
+
+27/27 respuestas
+tg mediana 181.7 t/s | pp mediana 437.5 t/s
+vacias: ninguna
+-> ~/strix-halo-llm-lab/private/resp-pc4070-strata.json

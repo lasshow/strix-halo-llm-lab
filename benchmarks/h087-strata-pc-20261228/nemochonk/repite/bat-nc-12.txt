@@ -1,0 +1,10 @@
+[i] bateria: ~/strix-halo-llm-lab/private/prompts.json (27 casos)
+[1/4] C1 (codigo) ... 660 tok, pp 89.5 tg 42.7, 16.71s
+[2/4] C4 (codigo) ... 102 tok, pp 62.1 tg 46.1, 3.31s
+[3/4] C5 (codigo) ... 100 tok, pp 106.4 tg 39.0, 3.44s
+[4/4] C6 (codigo) ... 181 tok, pp 86.2 tg 36.7, 5.76s
+
+4/4 respuestas
+tg mediana 42.7 t/s | pp mediana 89.5 t/s
+vacias: ninguna
+-> ~/lab-review-20261225/nemochonk-pc/repite/resp-nc-12.json

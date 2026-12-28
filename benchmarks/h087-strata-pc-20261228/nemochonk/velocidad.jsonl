@@ -1,0 +1,15 @@
+{"brazo": "nemochonk", "tipo": "calentamiento", "rep": -1, "n": 11, "prompt": 9, "ttft_s": 0.57, "pp": 16, "tg": 33.7, "tg_motor": 37.1, "pp_motor": 16, "razona": 0, "fin": "stop", "ok": null}
+{"brazo": "nemochonk", "tipo": "calentamiento", "rep": -1, "n": 400, "prompt": 35, "ttft_s": 0.61, "pp": 58, "tg": 33.6, "tg_motor": 33.7, "pp_motor": 59, "razona": 0, "fin": "length", "ok": null}
+{"brazo": "nemochonk", "tipo": "calentamiento", "rep": -1, "n": 287, "prompt": 33, "ttft_s": 1.15, "pp": 29, "tg": 38.6, "tg_motor": 38.3, "pp_motor": 29, "razona": 0, "fin": "stop", "ok": null}
+{"brazo": "nemochonk", "tipo": "calentamiento", "rep": -1, "n": 400, "prompt": 40, "ttft_s": 0.98, "pp": 41, "tg": 42.8, "tg_motor": 42.9, "pp_motor": 41, "razona": 0, "fin": "length", "ok": null}
+{"brazo": "nemochonk", "tipo": "codigo", "rep": 0, "n": 700, "prompt": 35, "ttft_s": 1.12, "pp": 31, "tg": 20.1, "tg_motor": 20.1, "pp_motor": 32, "razona": 0, "fin": "length", "ok": true}
+{"brazo": "nemochonk", "tipo": "prosa", "rep": 0, "n": 287, "prompt": 33, "ttft_s": 1.6, "pp": 21, "tg": 33.6, "tg_motor": 33.6, "pp_motor": 21, "razona": 0, "fin": "stop", "ok": null}
+{"brazo": "nemochonk", "tipo": "json", "rep": 0, "n": 532, "prompt": 40, "ttft_s": 1.16, "pp": 34, "tg": 41.4, "tg_motor": 41.5, "pp_motor": 35, "razona": 0, "fin": "stop", "ok": true}
+{"brazo": "nemochonk", "tipo": "codigo", "rep": 1, "n": 700, "prompt": 35, "ttft_s": 1.16, "pp": 30, "tg": 33.3, "tg_motor": 33.3, "pp_motor": 31, "razona": 0, "fin": "length", "ok": true}
+{"brazo": "nemochonk", "tipo": "prosa", "rep": 1, "n": 287, "prompt": 33, "ttft_s": 1.15, "pp": 29, "tg": 36.8, "tg_motor": 36.5, "pp_motor": 29, "razona": 0, "fin": "stop", "ok": null}
+{"brazo": "nemochonk", "tipo": "json", "rep": 1, "n": 532, "prompt": 40, "ttft_s": 0.99, "pp": 40, "tg": 44.8, "tg_motor": 44.9, "pp_motor": 41, "razona": 0, "fin": "stop", "ok": true}
+{"brazo": "nemochonk", "tipo": "codigo", "rep": 2, "n": 700, "prompt": 35, "ttft_s": 1.12, "pp": 31, "tg": 16.4, "tg_motor": 16.4, "pp_motor": 32, "razona": 0, "fin": "length", "ok": true}
+{"brazo": "nemochonk", "tipo": "prosa", "rep": 2, "n": 287, "prompt": 33, "ttft_s": 15.82, "pp": 2, "tg": 30.1, "tg_motor": 30.1, "pp_motor": 2, "razona": 0, "fin": "stop", "ok": null}
+{"brazo": "nemochonk", "tipo": "json", "rep": 2, "n": 532, "prompt": 40, "ttft_s": 1.16, "pp": 35, "tg": 40.4, "tg_motor": 40.4, "pp_motor": 35, "razona": 0, "fin": "stop", "ok": true}
+{"brazo": "nemochonk", "tipo": "largo30k", "rep": 0, "n": 172, "prompt": 29693, "ttft_s": 13.49, "pp": 2202, "tg": 28.0, "tg_motor": 28.0, "pp_motor": 2213, "razona": 0, "fin": "stop", "ok": null, "aguja": true}
+{"brazo": "nemochonk", "tipo": "largo100k", "rep": 0, "n": 212, "prompt": 100787, "ttft_s": 117.55, "pp": 857, "tg": 33.2, "tg_motor": 33.3, "pp_motor": 859, "razona": 0, "fin": "stop", "ok": null, "aguja": true}

@@ -4,6 +4,24 @@ Orden cronológico inverso. Incluye las conclusiones que resultaron ser **falsas
 
 ---
 
+## H-087 · Sobremesa 4070 Ti Super: Strata 0.1.96 supera a llama.cpp con Qwen4 (+50-60 % decode, 3× lectura larga); NemoChonk Nano 95B-A7B Compact no compensa (2026-12-27/28)
+
+**Estado: medido. Strata sustituye a llama.cpp en el sobremesa; NemoChonk descartado y borrado.** Datos en `benchmarks/h087-strata-pc-20261228/` (`strata-vs-llama/` y `nemochonk/`).
+
+- Equipo: el de H-081 (Ryzen 7 7800X3D, 32 GB DDR5-5200, RTX 4070 Ti Super 16 GB, Windows 11). Contexto 131072, temperatura 0, sin razonamiento, cronómetro externo por streaming (`banco2.py`, mismos prompts que H-081).
+- Qwen4-35B-A3B UD-IQ4_XS, dos rondas alternas llama.cpp b13729 (`--moe-cache-fit`, KV q8, MTP n2, `--cache-ram 512 -ctxcp 2`) / Strata 0.1.96 (MTP), decode t/s código / prosa / JSON: **124 / 103 / 138 frente a 190 / 164 / 209**.
+- Primer token con 31.454 tokens: 35,1 s frente a 6,0 s; con 106.396: 76,0 s frente a 23,1 s. Ojo: esa mañana llama.cpp leyó 100k a 2.767 t/s y en el A/B a ~1.400 con la RAM casi agotada; la ventaja en lectura puede estar inflada.
+- RAM libre mínima: 32-282 MB (llama.cpp) frente a 7,5-7,7 GB (Strata).
+- Calidad, 12 intentos a temp 0,7 de C1/C4/C5/C6 con verificador: Strata 39/48 (7/12/10/10), llama.cpp 34/48 (5/12/6/11). Sin pérdida visible; la diferencia a favor no es concluyente. Una sola pasada a temp 0 había dado 2 frente a 3 aciertos: un fallo aislado no prueba pérdida de calidad.
+- NemoChonk-Nano-95B-A7B Compact (Strata, pack oficial 2,92 bpw expertos + DMTP5, esfuerzo `low`, 0 caracteres de razonamiento): Strata reparte 13,8 GiB en gráfica, 19,5 GiB en RAM y 6,1 GiB leídos del SSD.
+  - Decode 20 / 34 / 41 t/s (código / prosa / JSON), 5-9× más lento que Qwen4 en Strata.
+  - Primer token con 29.693 tokens: 13,5 s; con 100.787: 117,6 s (Qwen4: 6,0 y 23,1 s). Aguja encontrada en ambos.
+  - RAM libre mínima 510 MB.
+  - Calidad, mismos 12 intentos: **36/48** (7/10/9/10) frente a 39/48 de Qwen4.
+- Límites: la calidad de NemoChonk se compara con los datos de Qwen4 del día anterior en la misma máquina, no en rondas alternas. En la batería de NemoChonk, `bench-calidad.py` lleva además `reasoning_effort` por la variable `ESFUERZO` (copia local, no cambia el script del repo).
+
+---
+
 ## H-084 · llama.cpp oficial v1.2.0 sustituye a la build 81ef10ea+parche (28-sep) en los modelos de llama-swap: +64 % prefill en Qwen3-8B, +28 % embeddings, tg igual (2026-12-27)
 
 **Estado: PROMOVIDA a producción** (`/models/llama-current` → build `7b923e60`, tag v1.2.0). Vuelta atrás: `builds.sh volver`. Datos en `benchmarks/h084-llamacpp-v120-20261227/`, scripts `scripts/h084*.{sh,py}`.

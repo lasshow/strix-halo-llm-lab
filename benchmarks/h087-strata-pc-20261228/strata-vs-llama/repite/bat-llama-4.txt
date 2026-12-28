@@ -1,0 +1,10 @@
+[i] bateria: ~/strix-halo-llm-lab/private/prompts.json (27 casos)
+[1/4] C1 (codigo) ... 670 tok, pp 200.3 tg 128.6, 5.84s
+[2/4] C4 (codigo) ... 101 tok, pp 151.5 tg 124.0, 1.33s
+[3/4] C5 (codigo) ... 430 tok, pp 172.9 tg 114.9, 4.32s
+[4/4] C6 (codigo) ... 370 tok, pp 167.5 tg 124.6, 3.46s
+
+4/4 respuestas
+tg mediana 124.6 t/s | pp mediana 172.9 t/s
+vacias: ninguna
+-> ~/lab-review-20261225/qwen4-pc/strata/repite/resp-llama-4.json

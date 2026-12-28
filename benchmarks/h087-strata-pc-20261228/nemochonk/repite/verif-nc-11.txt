@@ -1,0 +1,18 @@
+[i] bateria: ~/strix-halo-llm-lab/private/prompts.json (4 casos con verificador)
+[i] toolchains montadas ro en /opt/tc: cargo, rustup, nvm, node_modules
+[i] sandbox verificado: sin red, sin HOME, /usr solo lectura
+
+C1  [rustc ] [X] COMPILA PERO FALLA
+      thread 'main' (3391653) panicked at /var/lib/verif-sandbox/job-3e857f2f792c/main.rs:60:5:
+C4  [node  ] [X] COMPILA PERO FALLA
+      /var/lib/verif-sandbox/job-e38d656a1a8e/a.js:25
+C5  [python] [OK] PASA LAS PRUEBAS
+C6  [sqlite] [OK] PASA LAS PRUEBAS
+
+------------------------------------------------------
+  PASA LAS PRUEBAS      2   (compila y da el resultado correcto)
+  COMPILA (sin pruebas) 0   (no hay banco de pruebas para este)
+  COMPILA PERO FALLA    2   (el compilador lo acepta, el resultado es malo)
+  NO COMPILA            0
+------------------------------------------------------
+-> ~/lab-review-20261225/nemochonk-pc/repite/verif-nc-11.json
